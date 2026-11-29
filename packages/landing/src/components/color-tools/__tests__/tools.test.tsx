@@ -373,13 +373,13 @@ describe('colour tools — interactions and edge cases', () => {
   });
 
   it('color-blindness shows a dash for invalid colours', () => {
-    wasmMocks.blindness.mockReturnValue(null);
+    wasmMocks.blindness.mockReturnValue(null as unknown as string);
     render(<ColorBlindnessTool />);
     expect(screen.getAllByText('—')).toHaveLength(3);
   });
 
   it('temperature falls back to neutral for invalid colours', () => {
-    wasmMocks.temperature.mockReturnValue(null);
+    wasmMocks.temperature.mockReturnValue(null as unknown as string);
     render(<TemperatureTool />);
     expect(screen.getByText('Neutral')).toBeInTheDocument();
   });
@@ -394,7 +394,7 @@ describe('colour tools — interactions and edge cases', () => {
   });
 
   it('tint-shade-tone filters invalid results', () => {
-    wasmMocks.tint_shade.mockReturnValue(null);
+    wasmMocks.tint_shade.mockReturnValue(null as unknown as string);
     render(<TintShadeToneTool />);
     expect(screen.queryByText('#99AADD')).not.toBeInTheDocument();
   });
@@ -488,5 +488,119 @@ describe('colour tools — interactions and edge cases', () => {
         expect.stringContaining('--color-primary')
       )
     );
+  });
+});
+
+describe('colour tools — fallback branches', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
+  });
+
+  it('converter shows the error state when convert returns null', () => {
+    wasmMocks.convert.mockReturnValue(null as unknown as string);
+    render(<ColorConverterTool />);
+    expect(screen.getByText(/Unrecognised colour/)).toBeInTheDocument();
+  });
+
+  it('adjuster falls back to the raw base when convert fails', () => {
+    wasmMocks.convert.mockReturnValue(null as unknown as string);
+    render(<ColorAdjusterTool />);
+    expect(screen.getByLabelText('Adjusted color preview')).toHaveStyle({
+      backgroundColor: '#6366f1',
+    });
+  });
+
+  it('wheel ignores clicks outside the ring and picks hues inside', () => {
+    render(<ColorWheelTool />);
+    const wheel = screen.getByLabelText('Hue wheel');
+    vi.spyOn(wheel, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 224,
+      height: 224,
+      right: 224,
+      bottom: 224,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+    // outside the ring (distance 0 from centre)
+    fireEvent.click(wheel, { clientX: 112, clientY: 112 });
+    // inside ring at angle 90° (right of centre, on the ring mid-line)
+    fireEvent.click(wheel, { clientX: 196, clientY: 112 });
+    expect(wasmMocks.convert).toHaveBeenCalledWith('hsl(90,84%,67%)');
+    // negative angle normalises to 270°
+    fireEvent.click(wheel, { clientX: 28, clientY: 112 });
+    expect(wasmMocks.convert).toHaveBeenCalledWith('hsl(270,84%,67%)');
+  });
+
+  it('wheel falls back to default s/l when the base is invalid', () => {
+    wasmMocks.convert.mockReturnValue(null as unknown as string);
+    render(<ColorWheelTool />);
+    fireEvent.change(screen.getByLabelText('Hue'), { target: { value: '10' } });
+    expect(wasmMocks.convert).toHaveBeenCalledWith('hsl(10,84%,67%)');
+  });
+
+  it('schemes renders nothing for an invalid base colour', () => {
+    wasmMocks.convert.mockReturnValue(null as unknown as string);
+    render(<ColorSchemesTool />);
+    expect(screen.queryByText('Complementary')).not.toBeInTheDocument();
+  });
+
+  it('mixer and opacity hide results when wasm returns null', () => {
+    wasmMocks.mix.mockReturnValue(null as unknown as string);
+    wasmMocks.composite.mockReturnValue(null as unknown as string);
+    const { unmount } = render(<ColorMixerTool />);
+    expect(screen.queryByText('Result')).not.toBeInTheDocument();
+    unmount();
+    render(<OpacityTool />);
+    expect(screen.queryByText('#9966FF')).not.toBeInTheDocument();
+  });
+
+  it('temperature hides the kelvin preview when kelvin returns null', () => {
+    wasmMocks.kelvin.mockReturnValue(null as unknown as string);
+    render(<TemperatureTool />);
+    expect(
+      screen.queryByLabelText('Temperature preview')
+    ).not.toBeInTheDocument();
+  });
+
+  it('shades-tints and css-scale tolerate null scales', () => {
+    wasmMocks.shades_tints.mockReturnValue(null as unknown as string);
+    const { unmount } = render(<ShadesTintsTool />);
+    expect(screen.queryByText('base')).not.toBeInTheDocument();
+    unmount();
+    render(<CssScaleTool />);
+    expect(screen.queryByText(/--color-brand/)).not.toBeInTheDocument();
+  });
+
+  it('random and palette tolerate null wasm results', () => {
+    wasmMocks.random_color.mockReturnValue(null as unknown as string);
+    wasmMocks.random_palette.mockReturnValue(null as unknown as string);
+    wasmMocks.palette.mockReturnValue(null as unknown as string);
+    const { unmount } = render(<RandomTool />);
+    expect(screen.queryByText('#FF00AA')).not.toBeInTheDocument();
+    unmount();
+    render(<PaletteTool />);
+    expect(screen.queryByText('#9D174D')).not.toBeInTheDocument();
+  });
+
+  it('gradient shows an empty preview when gradient returns null', () => {
+    wasmMocks.gradient.mockReturnValue(null as unknown as string);
+    render(<GradientTool />);
+    expect(
+      screen.getByLabelText('Gradient preview').getAttribute('style') ?? ''
+    ).not.toContain('gradient');
+  });
+
+  it('tint-shade-tone hides swatches when every result is null', () => {
+    wasmMocks.tint_shade.mockReturnValue(null as unknown as string);
+    render(<TintShadeToneTool />);
+    expect(
+      document.querySelectorAll('button[aria-label^="Copy #"]').length
+    ).toBe(0);
   });
 });

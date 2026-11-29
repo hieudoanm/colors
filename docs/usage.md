@@ -23,12 +23,20 @@ Any notation in, every space out — HEX, RGB, HSL, HCL, OKLCH, CMYK plus
 relative luminance. `--json` also adds WCAG contrast ratios against white
 and black.
 
+Accepted input: `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`, any CSS colour name
+(`red`, `rebeccapurple`, …), and `rgb()`/`rgba()`, `hsl()`/`hsla()`,
+`hcl()`, `oklch()`, `hsv()`, `cmyk()` — comma or space separated, with
+optional `/ alpha` or trailing alpha (parsed but dropped: colours are
+opaque), percent rgb channels, and `deg`/`grad`/`rad`/`turn` hue units.
+
 ```bash
 colors convert "#be185d"
 colors convert "rgb(190, 24, 93)"
 colors convert "hsl(335, 78%, 42%)"
 colors convert "oklch(0.525, 0.199, 3.96)"
 colors convert "cmyk(0, 87, 51, 26)"
+colors convert "rebeccapurple"
+colors convert "rgb(255 87 51 / 50%)"
 ```
 
 ## Space-specific converters

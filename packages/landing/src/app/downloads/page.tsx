@@ -3,8 +3,11 @@ import type { FC, ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import {
   PiAppleLogo,
+  PiCode,
+  PiCommand,
   PiDownloadSimple,
   PiLinuxLogo,
+  PiPuzzlePiece,
   PiTerminal,
   PiWindowsLogo,
 } from 'react-icons/pi';
@@ -75,6 +78,42 @@ const CLI: Cell[] = [
       {
         label: '.exe',
         href: `${RELEASES}/cli-colors-x86_64-pc-windows-msvc.exe`,
+      },
+    ],
+  },
+];
+
+const EXTENSIONS: Cell[] = [
+  {
+    name: 'VS Code',
+    icon: PiCode,
+    desc: 'Colour highlighting, picker, hover and convert command.',
+    assets: [
+      {
+        label: 'Install (.vsix)',
+        href: `${RELEASES}/extension-vscode-colors.vsix`,
+      },
+    ],
+  },
+  {
+    name: 'Zed',
+    icon: PiCommand,
+    desc: '/colors slash command — runs the colors CLI for you.',
+    assets: [
+      {
+        label: 'Install (.tar.gz)',
+        href: `${RELEASES}/extension-zed-colors.tar.gz`,
+      },
+    ],
+  },
+  {
+    name: 'JetBrains',
+    icon: PiPuzzlePiece,
+    desc: 'Convert Colour, Generate Palette and Random Colours actions.',
+    assets: [
+      {
+        label: 'Install (.zip)',
+        href: `${RELEASES}/extension-jetbrains-colors.zip`,
       },
     ],
   },
@@ -156,6 +195,17 @@ const Downloads: FC = () => (
 
         <Section icon={PiTerminal} title="CLI">
           <CardGrid cells={CLI} cols="lg:grid-cols-4" />
+        </Section>
+
+        <Section icon={PiPuzzlePiece} title="Editor extensions">
+          <CardGrid cells={EXTENSIONS} cols="lg:grid-cols-3" />
+          <p className="text-base-content/60 mt-6 text-sm">
+            VS Code: <code>code --install-extension</code> or Extensions →
+            Install from VSIX. Zed: install the tarball via the extensions UI.
+            JetBrains: Settings → Plugins → Install Plugin from Disk. The Zed
+            and JetBrains extensions shell out to the <code>colors</code> CLI —
+            install it first or they fetch a release binary automatically.
+          </p>
         </Section>
 
         <div className="border-base-300 bg-base-200/50 rounded-2xl border p-6">

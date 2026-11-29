@@ -4,6 +4,14 @@ Next.js 16 (App Router) static-export landing page + Tailwind CSS v4 + DaisyUI
 5, deployed to GitHub Pages at `https://hieudoanm.github.io/colors/` (project
 site — `basePath: "/colors"`, `assetPrefix` likewise in production).
 
+## Conventions
+
+- Every colour computation goes through `@colors/wasm` (JSON-string results
+  parsed with `parseWasm` in `src/app/app/shared.ts`); never reimplement colour
+  math in TS. `WasmGate` wraps each tool page until `init()` resolves.
+- Tool pages live at `src/app/app/<slug>/page.tsx` and pull title/description/
+  component from the `COLOR_TOOLS` registry — add tools there, not per-page.
+
 ## Commands
 
 ```bash
@@ -20,7 +28,9 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 - `src/app/layout.tsx` — metadata, fonts, and the global `Navbar`/`Footer` (all
   content passed as props).
 - `src/app/page.tsx` — page content as data passed to the shared components.
-- `src/app/app/` — WASM-powered browser tools (`/app/`, `/app/converter/`).
+- `src/app/app/` — WASM-powered browser tools: `/app/` hub plus one route per
+  tool (`/app/converter/`, `/app/palette/`, `/app/figma/`, … — the registry is
+  `src/components/color-tools/index.ts`, `COLOR_TOOLS`).
 - `src/app/downloads/page.tsx` — release binaries (`cli-colors-<target>`) and
   the `scripts/install.sh` snippet.
 - `src/components/molecules/` — shared components (`Navbar`, `Hero`, `Features`,

@@ -2,6 +2,7 @@
 
 pub mod color;
 pub mod figma;
+mod named;
 pub mod palette;
 pub mod tools;
 

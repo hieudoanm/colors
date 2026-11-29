@@ -28,7 +28,7 @@ pnpm --filter @colors/wasm run build:wasm   # regenerate crates/colors-wasm/pkg 
 pnpm --filter colors-landing dev|lint|typecheck|build   # static export -> out/
 ```
 
-`packages/landing` serves browser apps under `/app/` (`/app/converter/`)
+`packages/landing` serves seventeen browser tools under `/app/<slug>/` (registry: `packages/landing/src/components/color-tools/index.ts`)
 that call `colors-core` through the `@colors/wasm` package — rebuild the
 wasm `pkg/` before landing dev/build after changing `colors-core` or
 `colors-wasm`.

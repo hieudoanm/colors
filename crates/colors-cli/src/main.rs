@@ -32,7 +32,8 @@ struct Cli {
 enum Command {
     /// Convert any colour notation to every colour space
     Convert {
-        /// #hex, #rgb, rgb(...), hsl(...), hcl(...), oklch(...) or cmyk(...)
+        /// #hex (3/4/6/8 digits), CSS colour name, rgb()/rgba(), hsl()/hsla(),
+        /// hcl(), oklch(), hsv() or cmyk() — comma or space separated
         color: String,
     },
     /// Convert RGB values (0–255)

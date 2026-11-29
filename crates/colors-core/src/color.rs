@@ -5,6 +5,8 @@
 
 use std::fmt;
 
+use crate::named;
+
 pub const PI: f64 = std::f64::consts::PI;
 
 fn linearize(u: f64) -> f64 {
@@ -501,10 +503,16 @@ impl fmt::Display for Color {
 
 fn parse_hex(s: &str) -> Result<Color, String> {
     let mut hex = s.trim().trim_start_matches('#').to_string();
-    if hex.len() == 3 {
-        hex = hex.chars().flat_map(|c| [c, c]).collect();
+    match hex.len() {
+        // #rgba — drop the alpha nibble.
+        4 => hex = hex.chars().take(3).flat_map(|c| [c, c]).collect(),
+        3 => hex = hex.chars().flat_map(|c| [c, c]).collect(),
+        // #rrggbbaa — drop the alpha byte.
+        8 => hex.truncate(6),
+        6 => {}
+        _ => return Err(format!("invalid hex colour: {s}")),
     }
-    if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+    if !hex.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err(format!("invalid hex colour: {s}"));
     }
     let r = i32::from_str_radix(&hex[0..2], 16).map_err(|e| e.to_string())?;
@@ -513,87 +521,143 @@ fn parse_hex(s: &str) -> Result<Color, String> {
     Ok(Color::from_rgb(Rgb { r, g, b }))
 }
 
-fn parse_nums(s: &str, what: &str) -> Result<Vec<f64>, String> {
-    s.split(',')
-        .map(|p| {
-            p.trim()
-                .trim_end_matches('%')
-                .parse::<f64>()
-                .map_err(|_| format!("invalid {what} component: {p}"))
-        })
-        .collect()
+/// Numeric suffix on a colour component.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Unit {
+    Plain,
+    Percent,
+    Deg,
+    Grad,
+    Rad,
+    Turn,
 }
 
-/// Parse a colour from `#hex`, `#rgb`, `rgb(r,g,b)`, `hsl(h,s%,l%)`,
-/// `hcl(h,c,l)`, `oklch(l,c,h)` or `cmyk(c,m,y,k)` notation.
+/// Parse one component token like `50%`, `11deg`, `0.5turn` or `64.9`.
+fn component(tok: &str) -> Result<(f64, Unit), String> {
+    let t = tok.trim();
+    // Order matters: "grad" ends in "rad", so it must be tested first.
+    let (num, unit) = if let Some(p) = t.strip_suffix('%') {
+        (p, Unit::Percent)
+    } else if let Some(p) = t.strip_suffix("turn") {
+        (p, Unit::Turn)
+    } else if let Some(p) = t.strip_suffix("grad") {
+        (p, Unit::Grad)
+    } else if let Some(p) = t.strip_suffix("rad") {
+        (p, Unit::Rad)
+    } else if let Some(p) = t.strip_suffix("deg") {
+        (p, Unit::Deg)
+    } else {
+        (t, Unit::Plain)
+    };
+    let v: f64 = num
+        .trim()
+        .parse()
+        .map_err(|_| format!("invalid colour component: {tok}"))?;
+    Ok((v, unit))
+}
+
+/// Split a functional colour's argument list into `(value, unit)` channels.
+/// Accepts comma or whitespace separators, an optional `/ alpha` suffix and
+/// a trailing alpha component (both dropped — [`Color`] is opaque).
+fn channels(inner: &str, expected: usize, what: &str) -> Result<Vec<(f64, Unit)>, String> {
+    let body = inner.split('/').next().unwrap_or(inner);
+    let mut parts: Vec<&str> = if body.contains(',') {
+        body.split(',').map(str::trim).collect()
+    } else {
+        body.split_whitespace().collect()
+    };
+    if parts.len() == expected + 1 {
+        parts.pop();
+    }
+    if parts.len() != expected {
+        return Err(format!("{what}() needs {expected} components"));
+    }
+    parts.iter().map(|t| component(t)).collect()
+}
+
+/// Hue in degrees from any CSS angle unit.
+fn hue_deg(v: f64, u: Unit) -> f64 {
+    match u {
+        Unit::Grad => v * 0.9,
+        Unit::Rad => v * 180.0 / PI,
+        Unit::Turn => v * 360.0,
+        _ => v,
+    }
+}
+
+/// RGB channel: percentages scale to 0–255, plain values are used as-is.
+fn rgb_chan(v: f64, u: Unit) -> f64 {
+    if u == Unit::Percent {
+        v * 255.0 / 100.0
+    } else {
+        v
+    }
+}
+
+/// Extract the inside of `name(...)`, requiring the closing paren.
+fn inner_of(s: &str) -> Result<&str, String> {
+    let open = s
+        .find('(')
+        .ok_or_else(|| format!("unrecognised colour: {s}"))?;
+    let inner = s[open + 1..]
+        .strip_suffix(')')
+        .ok_or_else(|| format!("unclosed colour function: {s}"))?;
+    Ok(inner.trim())
+}
+
+fn starts_fn(lower: &str, names: &[&str]) -> bool {
+    names.iter().any(|n| lower.starts_with(&format!("{n}(")))
+}
+
+/// Parse a colour from `#hex`/`#rgba`/`#rrggbbaa`, CSS named colours,
+/// `rgb()/rgba()`, `hsl()/hsla()`, `hcl()`, `oklch()`, `hsv()` or `cmyk()`
+/// notation — comma or whitespace separated, with optional alpha (dropped:
+/// [`Color`] is opaque) and CSS angle/percent units.
 pub fn parse(input: &str) -> Result<Color, String> {
     let s = input.trim();
     let lower = s.to_ascii_lowercase();
-    if lower.starts_with("rgb(") {
-        let inner = s
-            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
-            .trim_end_matches(')');
-        let n = parse_nums(inner, "rgb")?;
-        if n.len() != 3 {
-            return Err("rgb() needs three components".to_string());
-        }
+    if starts_fn(&lower, &["rgb", "rgba"]) {
+        let n = channels(inner_of(s)?, 3, "rgb")?;
         return Ok(Color::from_rgb(Rgb::new(
-            n[0].round() as i32,
-            n[1].round() as i32,
-            n[2].round() as i32,
+            rgb_chan(n[0].0, n[0].1).round() as i32,
+            rgb_chan(n[1].0, n[1].1).round() as i32,
+            rgb_chan(n[2].0, n[2].1).round() as i32,
         )?));
     }
-    if lower.starts_with("hsl(") {
-        let inner = s
-            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
-            .trim_end_matches(')');
-        let n = parse_nums(inner, "hsl")?;
-        if n.len() != 3 {
-            return Err("hsl() needs three components".to_string());
-        }
-        return Ok(Color::from_rgb(Hsl::new(n[0], n[1], n[2])?.to_rgb()));
+    if starts_fn(&lower, &["hsl", "hsla"]) {
+        let n = channels(inner_of(s)?, 3, "hsl")?;
+        return Ok(Color::from_rgb(
+            Hsl::new(hue_deg(n[0].0, n[0].1), n[1].0, n[2].0)?.to_rgb(),
+        ));
     }
-    if lower.starts_with("hcl(") {
-        let inner = s
-            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
-            .trim_end_matches(')');
-        let n = parse_nums(inner, "hcl")?;
-        if n.len() != 3 {
-            return Err("hcl() needs three components".to_string());
-        }
-        return Ok(Color::from_rgb(Hcl::new(n[0], n[1], n[2])?.to_rgb()));
+    if starts_fn(&lower, &["hcl"]) {
+        let n = channels(inner_of(s)?, 3, "hcl")?;
+        return Ok(Color::from_rgb(
+            Hcl::new(hue_deg(n[0].0, n[0].1), n[1].0, n[2].0)?.to_rgb(),
+        ));
     }
-    if lower.starts_with("oklch(") {
-        let inner = s
-            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
-            .trim_end_matches(')');
-        let n = parse_nums(inner, "oklch")?;
-        if n.len() != 3 {
-            return Err("oklch() needs three components".to_string());
-        }
-        return Ok(Color::from_rgb(Oklch::new(n[0], n[1], n[2])?.to_rgb()));
+    if starts_fn(&lower, &["oklch"]) {
+        let n = channels(inner_of(s)?, 3, "oklch")?;
+        return Ok(Color::from_rgb(
+            Oklch::new(n[0].0, n[1].0, hue_deg(n[2].0, n[2].1))?.to_rgb(),
+        ));
     }
-    if lower.starts_with("hsv(") {
-        let inner = s
-            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
-            .trim_end_matches(')');
-        let n = parse_nums(inner, "hsv")?;
-        if n.len() != 3 {
-            return Err("hsv() needs three components".to_string());
-        }
-        return Ok(Color::from_rgb(Hsv::new(n[0], n[1], n[2])?.to_rgb()));
+    if starts_fn(&lower, &["hsv"]) {
+        let n = channels(inner_of(s)?, 3, "hsv")?;
+        return Ok(Color::from_rgb(
+            Hsv::new(hue_deg(n[0].0, n[0].1), n[1].0, n[2].0)?.to_rgb(),
+        ));
     }
-    if lower.starts_with("cmyk(") {
-        let inner = s
-            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
-            .trim_end_matches(')');
-        let n = parse_nums(inner, "cmyk")?;
-        if n.len() != 4 {
-            return Err("cmyk() needs four components".to_string());
-        }
-        return Ok(Color::from_rgb(Cmyk::new(n[0], n[1], n[2], n[3])?.to_rgb()));
+    if starts_fn(&lower, &["cmyk"]) {
+        let n = channels(inner_of(s)?, 4, "cmyk")?;
+        return Ok(Color::from_rgb(
+            Cmyk::new(n[0].0, n[1].0, n[2].0, n[3].0)?.to_rgb(),
+        ));
     }
-    if (s.starts_with('#') || s.len() == 3 || s.len() == 6)
+    if let Some(hex) = named::lookup(&lower) {
+        return parse_hex(hex);
+    }
+    if (s.starts_with('#') || s.len() == 3 || s.len() == 6 || s.len() == 4 || s.len() == 8)
         && s.chars().all(|c| c.is_ascii_hexdigit() || c == '#')
     {
         return parse_hex(s);
@@ -603,7 +667,7 @@ pub fn parse(input: &str) -> Result<Color, String> {
 
 pub fn is_valid_hex(hex: &str) -> bool {
     let h = hex.trim().trim_start_matches('#');
-    (h.len() == 6 || h.len() == 3) && h.chars().all(|c| c.is_ascii_hexdigit())
+    matches!(h.len(), 3 | 4 | 6 | 8) && h.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 #[cfg(test)]
@@ -668,6 +732,38 @@ mod tests {
                 b: 255
             }
         );
+    }
+
+    #[test]
+    fn modern_and_alpha_syntax() {
+        // Alpha hex — alpha channel dropped.
+        assert_eq!(parse("#f538").unwrap().to_hex(), "#FF5533");
+        assert_eq!(parse("#ff573380").unwrap().to_hex(), "#FF5733");
+        // rgba()/hsla() aliases and /alpha suffix.
+        assert_eq!(parse("rgba(255, 87, 51, 0.5)").unwrap().to_hex(), "#FF5733");
+        assert_eq!(parse("rgb(255 87 51 / 50%)").unwrap().to_hex(), "#FF5733");
+        // hsl(11,100%,60%) rounds to #FF5833 — one step off #FF5733.
+        assert_eq!(
+            parse("hsla(11, 100%, 60%, 0.5)").unwrap().to_hex(),
+            "#FF5833"
+        );
+        assert_eq!(parse("hsl(11 100% 60% / 0.5)").unwrap().to_hex(), "#FF5833");
+        // Percent rgb channels and angle units.
+        assert_eq!(parse("rgb(100%, 34%, 20%)").unwrap().to_hex(), "#FF5733");
+        let c = parse("hsl(0.0306turn 100% 60%)").unwrap();
+        assert_eq!(c.to_hex(), "#FF5833");
+        // Missing paren is rejected.
+        assert!(parse("rgb(1,2,3").is_err());
+    }
+
+    #[test]
+    fn named_colours() {
+        assert_eq!(parse("red").unwrap().to_hex(), "#FF0000");
+        assert_eq!(parse("RebeccaPurple").unwrap().to_hex(), "#663399");
+        assert_eq!(parse("rebeccapurple").unwrap().to_hex(), "#663399");
+        assert_eq!(parse("grey").unwrap().to_hex(), "#808080");
+        assert!(parse("transparent").is_err());
+        assert!(parse("notacolor").is_err());
     }
 
     #[test]

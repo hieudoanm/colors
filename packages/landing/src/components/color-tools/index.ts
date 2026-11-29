@@ -199,6 +199,3 @@ export const COLOR_TOOLS: ColorTool[] = [
     Component: ThemeTool,
   },
 ];
-
-export const toolBySlug = (slug: string): ColorTool | undefined =>
-  COLOR_TOOLS.find((t) => t.slug === slug);

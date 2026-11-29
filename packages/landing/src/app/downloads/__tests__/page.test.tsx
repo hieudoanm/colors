@@ -33,6 +33,17 @@ describe('Downloads', () => {
     );
   });
 
+  it('renders the editor extensions with install assets', () => {
+    render(<Downloads />);
+    expect(screen.getByText('Editor extensions')).toBeInTheDocument();
+    const hrefs = screen
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain(`${RELEASES}/extension-vscode-colors.vsix`);
+    expect(hrefs).toContain(`${RELEASES}/extension-zed-colors.tar.gz`);
+    expect(hrefs).toContain(`${RELEASES}/extension-jetbrains-colors.zip`);
+  });
+
   it('renders the install script', () => {
     render(<Downloads />);
     expect(screen.getByText('Install script')).toBeInTheDocument();
