@@ -6,6 +6,9 @@ packages:
 
 minimumReleaseAge: 0
 
+allowBuilds:
+  '@vscode/vsce-sign': true
+
 overrides:
   '@vscode/vsce>minimatch': 11.0.9
   '@tailwindcss/typography>postcss-selector-parser': 6.1.6
