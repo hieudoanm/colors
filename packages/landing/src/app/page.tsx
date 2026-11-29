@@ -1,4 +1,5 @@
 import type { Metadata, NextPage } from 'next';
+import Link from 'next/link';
 import CTA from '@/components/molecules/CTA';
 import Features, { type Feature } from '@/components/molecules/Features';
 import Hero from '@/components/molecules/Hero';
@@ -71,6 +72,9 @@ const HERO_LINES = [
   'RGB      : rgb(190, 24, 93)',
   'HSL      : h=335.06°, s=77.57%, l=41.96%',
   'HCL      : h=4.56°, c=64.91, l=41.84',
+  'OKLCH    : L=0.525, C=0.199, H=3.96°',
+  'CMYK     : C=0.0%, M=87.4%, Y=51.1%, K=25.5%',
+  'Luminance: 0.124',
 ];
 
 const DEMO_TERMINALS: {
@@ -85,6 +89,7 @@ const DEMO_TERMINALS: {
       'HEX      : #336699',
       'RGB      : rgb(51, 102, 153)',
       'HSL      : h=210.00°, s=50.00%, l=40.00%',
+      'HCL      : h=269.74°, c=32.85, l=42.01',
       'OKLCH    : L=0.499, C=0.099, H=250.43°',
       'CMYK     : C=66.7%, M=33.3%, Y=0.0%, K=40.0%',
       'Luminance: 0.125',
@@ -115,10 +120,14 @@ const DEMO_TERMINALS: {
     lines: [
       '$ colors convert "#be185d" --json',
       '{',
-      '  "hex": "#BE185D",',
-      '  "luminance": 0.1239,',
-      '  "contrast_white": 6.04,',
+      '  "cmyk": {',
+      '    "c": 0.0,',
+      '    "k": 25.49019607843137,',
+      '    "m": 87.36842105263159,',
+      '    "y": 51.05263157894736',
+      '  },',
       '  "contrast_black": 3.48,',
+      '  "contrast_white": 6.04,',
       '  ...',
       '}',
     ],
@@ -195,7 +204,15 @@ const HomePage: NextPage = () => (
         />
         <Terminal lines={INSTALL_LINES} />
         <p className="text-base-content/60 mt-6 text-center text-sm">
-          Or clone and build:{' '}
+          Prebuilt binaries for macOS, Windows and Linux are on the{' '}
+          <Link href="/downloads/" className="text-primary font-semibold">
+            downloads page
+          </Link>
+          , or install straight from the release:{' '}
+          <code className="bg-base-300 rounded px-1.5 py-0.5 font-mono text-xs">
+            curl -fsSL {GITHUB}/raw/master/scripts/install.sh | bash
+          </code>
+          . Prefer source? Clone and build:{' '}
           <code className="bg-base-300 rounded px-1.5 py-0.5 font-mono text-xs">
             git clone https://github.com/hieudoanm/colors && cd colors && cargo
             build --release

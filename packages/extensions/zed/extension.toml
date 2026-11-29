@@ -1,0 +1,12 @@
+id = "colors"
+name = "Colors"
+description = "Convert colours and generate palettes with the colors CLI"
+version = "0.0.1"
+schema_version = 1
+authors = ["Hieu Doan <hieu.doan.professional@gmail.com>"]
+repository = "https://github.com/hieudoanm/colors"
+license = "MIT"
+
+[slash_commands.colors]
+description = "Convert a colour to every space, or run palette/random/figma: /colors <args>"
+requires_argument = true

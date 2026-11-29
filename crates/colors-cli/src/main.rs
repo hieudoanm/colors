@@ -337,27 +337,69 @@ fn run_figma(cmd: &FigmaCommand, json: bool) -> Result<(), String> {
             }
         }
         FigmaCommand::Name { name } => {
-            let (pn, colors) = color::figma::palette(name)
-                .ok_or_else(|| format!("no Figma palette named '{name}'"))?;
-            if json {
-                let out: Vec<serde_json::Value> = colors
-                    .iter()
-                    .map(|c| serde_json::json!({ "name": c.name, "hex": c.hex }))
-                    .collect();
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&serde_json::json!({
-                        "palette": pn,
-                        "colors": out,
-                    }))
-                    .unwrap()
-                );
-            } else {
-                println!("Palette: {pn}");
-                for c in colors {
-                    println!("  {} {}", c.hex, c.name);
+            if let Some((pn, colors)) = color::figma::palette(name) {
+                if json {
+                    let out: Vec<serde_json::Value> = colors
+                        .iter()
+                        .map(|c| serde_json::json!({ "name": c.name, "hex": c.hex }))
+                        .collect();
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "palette": pn,
+                            "colors": out,
+                        }))
+                        .unwrap()
+                    );
+                } else {
+                    println!("Palette: {pn}");
+                    for c in colors {
+                        println!("  {} {}", c.hex, c.name);
+                    }
                 }
+                return Ok(());
             }
+            // Not a palette — try a colour-name lookup, then palette suggestions.
+            if let Some(hex) = color::figma::lookup(name) {
+                let exact = color::figma::exact_name(name);
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "name": exact,
+                            "hex": hex,
+                        }))
+                        .unwrap()
+                    );
+                } else {
+                    println!("{hex} {exact}");
+                }
+                return Ok(());
+            }
+            let ql = name.to_lowercase();
+            let suggestions: Vec<&str> = color::figma::palette_names()
+                .into_iter()
+                .filter(|n| n.to_lowercase().contains(&ql))
+                .collect();
+            if !suggestions.is_empty() {
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "error": format!("palette '{name}' not found"),
+                            "similar": suggestions,
+                        }))
+                        .unwrap()
+                    );
+                } else {
+                    println!("Palette '{name}' not found. Did you mean?");
+                    for s in suggestions {
+                        println!("  {s}");
+                    }
+                }
+                return Ok(());
+            }
+            return Err(format!("palette '{name}' not found"));
         }
         FigmaCommand::Palettes => {
             if json {

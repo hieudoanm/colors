@@ -16,7 +16,8 @@ cargo build --release     # binary: target/release/colors (prints size)
 cargo test --workspace    # unit + integration tests
 cargo clippy --workspace --all-targets
 cargo fmt --all -- --check
-make build|test|clippy|fmt|run|install|clean
+cargo llvm-cov --workspace --fail-under-lines 80 --fail-under-functions 80
+make build|test|coverage|clippy|fmt|run|install|clean
 ```
 
 Landing page (Node 26 + pnpm 12):
@@ -57,6 +58,16 @@ MIT):
   gitignored; CI builds it before the landing build.
 - `packages/landing/` — Next.js 16 static-export site (own AGENTS.md);
   `/app/` hosts WASM-powered browser tools.
+- `packages/extensions/vscode/` — VS Code extension (TypeScript): colour
+  highlighting, picker/hover, convert command. Loads `colors-core` via
+  `colors-wasm` built for the `nodejs` wasm target into `wasm/` (generated
+  by `scripts/ensure-wasm.mjs`, gitignored); `vsce package` → `vsix/`.
+- `packages/extensions/zed/` — Zed extension: Rust `cdylib` for
+  `wasm32-wasip2`, `/colors <args>` slash command shells out to the `colors`
+  CLI (own AGENTS.md; workspace member, builds with `make build|package`).
+- `packages/extensions/jetbrains/` — IntelliJ plugin: Kotlin + IntelliJ
+  Platform Gradle plugin 2.x, `Colors →` actions shell out to the `colors`
+  CLI (own AGENTS.md; `./gradlew test koverVerify`, `buildPlugin`).
 - `assets/` — branding + demo media (own AGENTS.md/README.md).
 - `scripts/install.sh`, `scripts/install-local.sh` — installers
   (`INSTALL_DIR`, default `~/.local/bin`; verify via `--version`). Release
@@ -77,6 +88,12 @@ MIT):
   errors exit 1.
 - Tests: `crates/*/tests/` for integration, `#[cfg(test)]` modules for
   unit tests (parsing, conversions round-trips, palette ordering).
+  Keep line and function coverage at or above 80% per crate —
+  `make coverage` enforces it workspace-wide.
+- `colors-wasm` exports return `JsValue` strings holding serialized JSON —
+  consumers `JSON.parse` them (`parseWasm` in the landing, `wasm.ts` in the
+  VS Code extension). Do not reintroduce `serde-wasm-bindgen` for `Value`
+  payloads: it serializes objects as JS `Map`s on the nodejs target.
 - Update `README.md`, `docs/`, and the landing page demo output when
   behaviour changes; keep demo text matching real CLI output.
 

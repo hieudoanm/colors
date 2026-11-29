@@ -1,0 +1,14 @@
+node_modules
+src
+**/*.test.ts
+**/__tests__/**
+*.map
+**/*.map
+tsconfig.json
+.eslintrc*
+eslint.config.*
+.vscodeignore
+.gitignore
+.prettier*
+coverage
+vsix

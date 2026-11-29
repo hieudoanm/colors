@@ -150,4 +150,89 @@ mod tests {
         let c = random_colors(4, Some(43));
         assert_ne!(a, c);
     }
+
+    #[test]
+    fn style_parse_aliases() {
+        assert_eq!(PaletteStyle::parse("mono").unwrap(), PaletteStyle::Mono);
+        assert_eq!(
+            PaletteStyle::parse("MONOCHROME").unwrap(),
+            PaletteStyle::Mono
+        );
+        assert_eq!(PaletteStyle::parse("shades").unwrap(), PaletteStyle::Mono);
+        assert_eq!(
+            PaletteStyle::parse("analog").unwrap(),
+            PaletteStyle::Analogous
+        );
+        assert_eq!(
+            PaletteStyle::parse("complement").unwrap(),
+            PaletteStyle::Complementary
+        );
+        assert!(PaletteStyle::parse("neon").is_err());
+        assert!(PaletteStyle::parse("").is_err());
+    }
+
+    #[test]
+    fn style_as_str() {
+        assert_eq!(PaletteStyle::Mono.as_str(), "mono");
+        assert_eq!(PaletteStyle::Analogous.as_str(), "analogous");
+        assert_eq!(PaletteStyle::Triadic.as_str(), "triadic");
+        assert_eq!(PaletteStyle::Complementary.as_str(), "complementary");
+    }
+
+    #[test]
+    fn palette_all_styles() {
+        let base = parse("#3b82f6").unwrap();
+        for style in [
+            PaletteStyle::Mono,
+            PaletteStyle::Analogous,
+            PaletteStyle::Triadic,
+            PaletteStyle::Complementary,
+        ] {
+            let p = palette(&base, style, 9);
+            assert_eq!(p.len(), 9);
+            assert!(p.iter().all(|c| c.rgb.is_valid()));
+            assert_eq!(p, palette(&base, style, 9));
+        }
+    }
+
+    #[test]
+    fn palette_min_two_steps() {
+        let base = parse("#808080").unwrap();
+        assert_eq!(palette(&base, PaletteStyle::Mono, 0).len(), 2);
+        assert_eq!(palette(&base, PaletteStyle::Mono, 1).len(), 2);
+    }
+
+    #[test]
+    fn palette_styles_differ() {
+        let base = parse("#e11d48").unwrap();
+        let mono = palette(&base, PaletteStyle::Mono, 7);
+        let tri = palette(&base, PaletteStyle::Triadic, 7);
+        assert_ne!(mono, tri);
+    }
+
+    #[test]
+    fn rng_next_f64_in_range() {
+        let mut rng = Rng::new(1);
+        for _ in 0..100 {
+            let v = rng.next_f64();
+            assert!((0.0..1.0).contains(&v));
+        }
+    }
+
+    #[test]
+    fn rng_deterministic() {
+        let mut a = Rng::new(7);
+        let mut b = Rng::new(7);
+        for _ in 0..10 {
+            assert_eq!(a.next_u64(), b.next_u64());
+        }
+    }
+
+    #[test]
+    fn random_colors_edge_cases() {
+        assert!(random_colors(0, Some(1)).is_empty());
+        let unseeded = random_colors(3, None);
+        assert_eq!(unseeded.len(), 3);
+        assert!(unseeded.iter().all(|c| c.rgb.is_valid()));
+    }
 }

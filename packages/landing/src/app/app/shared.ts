@@ -14,6 +14,7 @@ export interface Conversion {
   hcl: { h: number; c: number; l: number };
   oklch: { l: number; c: number; h: number };
   cmyk: { c: number; m: number; y: number; k: number };
+  hsv: { h: number; s: number; v: number };
   luminance: number;
 }
 
@@ -21,6 +22,30 @@ export interface PaletteColor {
   hex: string;
   rgb: RgbParts;
 }
+
+export interface SwatchColor {
+  hex: string;
+  rgb: RgbParts;
+}
+
+export interface Schemes {
+  complement: SwatchColor;
+  analogous: SwatchColor[];
+  triadic: SwatchColor[];
+  monochromatic: SwatchColor[];
+}
+
+export type TemperatureKind = 'warm' | 'cool' | 'neutral';
+export type BlindnessKind = 'protanopia' | 'deuteranopia' | 'tritanopia';
+
+export const contrastPasses = (
+  ratio: number,
+  level: 'AA' | 'AAA',
+  large: boolean
+): boolean => {
+  const threshold = level === 'AA' ? (large ? 3 : 4.5) : large ? 4.5 : 7;
+  return ratio >= threshold;
+};
 
 export interface ClosestColor {
   name: string;
@@ -49,6 +74,17 @@ export const errorMessage = (error: unknown): string => {
 export const cssRgb = (rgb: RgbParts): string =>
   `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 
+const linearChannel = (v: number): number => {
+  const c = v / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+
+/** WCAG relative luminance of an sRGB triple (matches colors-core). */
+export const luminanceOf = (rgb: RgbParts): number =>
+  0.2126 * linearChannel(rgb.r) +
+  0.7152 * linearChannel(rgb.g) +
+  0.0722 * linearChannel(rgb.b);
+
 export const copyText = async (text: string): Promise<boolean> => {
   try {
     await navigator.clipboard.writeText(text);
@@ -57,3 +93,6 @@ export const copyText = async (text: string): Promise<boolean> => {
     return false;
   }
 };
+
+export const parseWasm = <T>(raw: unknown): T | null =>
+  raw === null || raw === undefined ? null : (JSON.parse(raw as string) as T);

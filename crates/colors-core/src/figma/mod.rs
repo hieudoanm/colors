@@ -101,3 +101,85 @@ pub fn palette(name: &str) -> Option<(&'static str, &'static [PaletteColor])> {
         .find(|(n, _)| n.eq_ignore_ascii_case(name))
         .map(|(n, c)| (*n, *c))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closest_exact_match() {
+        let c = closest("#735817").unwrap();
+        assert_eq!(c.name, "Amber Forest Twilight");
+        assert_eq!(c.hex, "#735817");
+        assert!(c.exact_match);
+        assert_eq!(c.distance, 0.0);
+        assert!(!c.palettes.is_empty());
+    }
+
+    #[test]
+    fn closest_without_hash_and_near() {
+        let c = closest("735817").unwrap();
+        assert!(c.exact_match);
+        let near = closest("#735818").unwrap();
+        assert!(!near.exact_match);
+        assert!(near.distance > 0.0);
+    }
+
+    #[test]
+    fn closest_invalid() {
+        assert!(closest("not-a-hex").is_none());
+        assert!(closest("#gggggg").is_none());
+        assert!(closest("#12345").is_none());
+        assert!(closest("").is_none());
+    }
+
+    #[test]
+    fn lookup_case_insensitive() {
+        assert_eq!(lookup("amber forest twilight"), Some("#735817"));
+        assert_eq!(lookup("AMBER FOREST TWILIGHT"), Some("#735817"));
+        assert!(lookup("no such colour").is_none());
+    }
+
+    #[test]
+    fn all_colors_nonempty() {
+        assert!(all_colors().len() > 700);
+        assert!(all_colors()
+            .iter()
+            .all(|(n, h)| { !n.is_empty() && h.starts_with('#') && h.len() == 7 }));
+    }
+
+    #[test]
+    fn exact_name_lookup() {
+        assert_eq!(exact_name("amber forest twilight"), "Amber Forest Twilight");
+        assert_eq!(exact_name("unknown colour"), "unknown colour");
+    }
+
+    #[test]
+    fn palettes_listing() {
+        assert!(palettes().len() > 100);
+        assert!(palettes().iter().all(|(_, cs)| !cs.is_empty()));
+        let names = palette_names();
+        assert_eq!(names.len(), palettes().len());
+        let mut sorted = names.clone();
+        sorted.sort_unstable();
+        assert_eq!(names, sorted);
+    }
+
+    #[test]
+    fn test_palettes_for_hex() {
+        let p = palettes_for_hex("#735817");
+        assert!(p.contains(&"Amber Forest Twilight".to_string()));
+        let names = palette_names();
+        assert!(p.iter().all(|n| names.contains(&n.as_str())));
+        assert!(palettes_for_hex("not-a-hex").is_empty());
+    }
+
+    #[test]
+    fn palette_by_name() {
+        let (name, colors) = palette("amber forest twilight").unwrap();
+        assert_eq!(name, "Amber Forest Twilight");
+        assert_eq!(colors.len(), 5);
+        assert_eq!(colors[0].hex, "#735817");
+        assert!(palette("no such palette").is_none());
+    }
+}

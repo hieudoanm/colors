@@ -1,34 +1,16 @@
 import type { Metadata } from 'next';
 import type { FC } from 'react';
 import Link from 'next/link';
-import type { IconType } from 'react-icons';
-import { PiArrowRight, PiPalette, PiSwatches } from 'react-icons/pi';
+import { PiArrowRight } from 'react-icons/pi';
+
+import { COLOR_TOOLS } from '@/components/color-tools';
 
 export const metadata: Metadata = {
   title: 'Apps',
   description:
-    'Convert colours, generate palettes and browse Figma palettes — the same colors-core Rust engine as the CLI, running in your browser.',
+    'Seventeen colour tools — conversion, harmony, perception, scales, CSS export and Figma lookup — the same colors-core Rust engine as the CLI, running in your browser.',
   alternates: { canonical: '/app/' },
 };
-
-interface AppCard {
-  href: string;
-  title: string;
-  description: string;
-  cta: string;
-  icon: IconType;
-}
-
-const APPS: AppCard[] = [
-  {
-    href: '/app/converter/',
-    title: 'Color tools',
-    description:
-      'Convert any colour notation to every colour space, generate tonal palettes, pick random colours and explore the Figma palette directory.',
-    cta: 'Open color tools',
-    icon: PiPalette,
-  },
-];
 
 const AppPage: FC = () => (
   <main className="mx-auto w-full max-w-5xl px-5 py-16">
@@ -45,26 +27,26 @@ const AppPage: FC = () => (
       </p>
     </div>
 
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-      {APPS.map((app) => {
-        const Icon = app.icon;
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {COLOR_TOOLS.map((tool) => {
+        const Icon = tool.icon;
         return (
           <Link
-            key={app.href}
-            href={app.href}
-            className="border-base-content/10 bg-base-100 hover:border-primary/50 group rounded-2xl border p-6 transition-colors">
-            <div className="bg-primary/10 text-primary mb-4 inline-flex rounded-xl p-3">
-              <Icon className="h-6 w-6" />
+            key={tool.slug}
+            href={`/app/${tool.slug}/`}
+            className="border-base-content/10 bg-base-100 hover:border-primary/50 group rounded-2xl border p-5 transition-colors">
+            <div className="bg-primary/10 text-primary mb-3 inline-flex rounded-xl p-2.5">
+              <Icon className="h-5 w-5" />
             </div>
-            <h2 className="text-base-content m-0 text-xl font-bold">
-              {app.title}
+            <h2 className="text-base-content m-0 text-base font-bold">
+              {tool.title}
             </h2>
-            <p className="text-base-content/60 mt-2 text-sm">
-              {app.description}
+            <p className="text-base-content/60 mt-1.5 text-sm">
+              {tool.description}
             </p>
-            <span className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-semibold">
-              {app.cta}
-              <PiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <span className="text-primary mt-3 inline-flex items-center gap-1 text-xs font-semibold">
+              Open
+              <PiArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
             </span>
           </Link>
         );
@@ -72,7 +54,6 @@ const AppPage: FC = () => (
     </div>
 
     <div className="border-base-content/10 bg-base-100 mt-10 flex items-center gap-4 rounded-2xl border p-6">
-      <PiSwatches className="text-primary h-8 w-8 shrink-0" />
       <p className="text-base-content/60 text-sm">
         Prefer the terminal? The{' '}
         <a

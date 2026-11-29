@@ -15,6 +15,8 @@ Color conversion and palette generation, locally.
 - Look up Figma palettes and pick the closest named colour for any hex.
 - Pick random colors with RGB preview.
 - One small static binary — no runtime dependencies, fully offline.
+- Browser playground at `/app/` on the landing page, plus VS Code, Zed and
+  JetBrains extensions.
 
 ## Features
 

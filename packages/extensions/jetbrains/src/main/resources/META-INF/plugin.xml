@@ -1,0 +1,49 @@
+<idea-plugin>
+    <id>io.github.hieudoanm.colors.idea</id>
+    <name>colors</name>
+    <vendor>hieudoanm</vendor>
+    <description><![CDATA[
+        Convert colours and generate palettes with the colors CLI.
+
+        Tools → Colors → Convert Colour picks up a colour literal under the
+        caret (or asks for input) and converts it to HEX, RGB, HSL, HCL,
+        OKLCH and CMYK — the chosen notation is copied to the clipboard and
+        can replace the literal in place.
+
+        Also available: Generate Palette and Random Colours.
+
+        Requires the `colors` CLI on PATH (configurable in
+        Settings → Tools → colors).
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService
+            serviceImplementation="com.colors.idea.ColorsSettings"/>
+        <applicationConfigurable
+            parentId="tools"
+            instance="com.colors.idea.ColorsSettingsConfigurable"
+            id="com.colors.idea.settings"
+            displayName="colors"/>
+    </extensions>
+
+    <actions>
+        <group id="Colors" text="Colors" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <action id="Colors.ConvertColour"
+                    class="com.colors.idea.actions.ConvertColourAction"
+                    text="Convert Colour"
+                    description="Convert a colour literal to every space with the colors CLI"/>
+            <action id="Colors.GeneratePalette"
+                    class="com.colors.idea.actions.PaletteAction"
+                    text="Generate Palette"
+                    description="Generate a tonal palette around a base colour"/>
+            <action id="Colors.RandomColours"
+                    class="com.colors.idea.actions.RandomColoursAction"
+                    text="Random Colours"
+                    description="Generate random colours"/>
+        </group>
+    </actions>
+</idea-plugin>

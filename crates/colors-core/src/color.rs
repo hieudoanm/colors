@@ -166,6 +166,32 @@ impl Rgb {
         )
     }
 
+    /// (h° 0–360, s% 0–100, v% 0–100) — HSV
+    pub fn to_hsv(&self) -> (f64, f64, f64) {
+        let r = self.r as f64 / 255.0;
+        let g = self.g as f64 / 255.0;
+        let b = self.b as f64 / 255.0;
+        let max = r.max(g).max(b);
+        let min = r.min(g).min(b);
+        let d = max - min;
+        let v = max * 100.0;
+        if d == 0.0 {
+            return (0.0, 0.0, v);
+        }
+        let s = d / max * 100.0;
+        let mut h = if max == r {
+            60.0 * (((g - b) / d) % 6.0)
+        } else if max == g {
+            60.0 * ((b - r) / d + 2.0)
+        } else {
+            60.0 * ((r - g) / d + 4.0)
+        };
+        if h < 0.0 {
+            h += 360.0;
+        }
+        (h, s, v)
+    }
+
     /// CMYK components scaled to 0–100.
     pub fn to_cmyk(&self) -> (f64, f64, f64, f64) {
         let (c, m, y, k) = rgb255_to_cmyk(self.r, self.g, self.b);
@@ -213,6 +239,59 @@ impl Hsl {
         let c = (1.0 - (2.0 * l - 1.0).abs()) * s;
         let x = c * (1.0 - ((h / 60.0) % 2.0 - 1.0).abs());
         let m = l - c / 2.0;
+        let (mut r, mut g, mut b) = (0.0, 0.0, 0.0);
+        if h < 60.0 {
+            r = c;
+            g = x;
+        } else if h < 120.0 {
+            r = x;
+            g = c;
+        } else if h < 180.0 {
+            g = c;
+            b = x;
+        } else if h < 240.0 {
+            g = x;
+            b = c;
+        } else if h < 300.0 {
+            r = x;
+            b = c;
+        } else {
+            r = c;
+            b = x;
+        }
+        let ch = |v: f64| -> i32 { (v * 255.0).round().clamp(0.0, 255.0) as i32 };
+        Rgb {
+            r: ch(r + m),
+            g: ch(g + m),
+            b: ch(b + m),
+        }
+    }
+}
+
+/// HSV colour: h in degrees, s/v in percent (0–100).
+#[derive(Debug, Clone, Copy)]
+pub struct Hsv {
+    pub h: f64,
+    pub s: f64,
+    pub v: f64,
+}
+
+impl Hsv {
+    pub fn new(h: f64, s: f64, v: f64) -> Result<Self, String> {
+        if !(0.0..=360.0).contains(&h) || !(0.0..=100.0).contains(&s) || !(0.0..=100.0).contains(&v)
+        {
+            return Err("HSV: h must be 0–360, s/v must be 0–100".to_string());
+        }
+        Ok(Self { h, s, v })
+    }
+
+    pub fn to_rgb(&self) -> Rgb {
+        let h = self.h.rem_euclid(360.0);
+        let s = self.s / 100.0;
+        let v = self.v / 100.0;
+        let c = v * s;
+        let x = c * (1.0 - ((h / 60.0) % 2.0 - 1.0).abs());
+        let m = v - c;
         let (mut r, mut g, mut b) = (0.0, 0.0, 0.0);
         if h < 60.0 {
             r = c;
@@ -387,6 +466,11 @@ impl Color {
         self.rgb.to_hcl()
     }
 
+    /// (h° 0–360, s% 0–100, v% 0–100) — HSV
+    pub fn to_hsv(&self) -> (f64, f64, f64) {
+        self.rgb.to_hsv()
+    }
+
     pub fn to_oklch(&self) -> (f64, f64, f64) {
         self.rgb.to_oklch()
     }
@@ -489,6 +573,16 @@ pub fn parse(input: &str) -> Result<Color, String> {
         }
         return Ok(Color::from_rgb(Oklch::new(n[0], n[1], n[2])?.to_rgb()));
     }
+    if lower.starts_with("hsv(") {
+        let inner = s
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
+            .trim_end_matches(')');
+        let n = parse_nums(inner, "hsv")?;
+        if n.len() != 3 {
+            return Err("hsv() needs three components".to_string());
+        }
+        return Ok(Color::from_rgb(Hsv::new(n[0], n[1], n[2])?.to_rgb()));
+    }
     if lower.starts_with("cmyk(") {
         let inner = s
             .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
@@ -589,5 +683,144 @@ mod tests {
         let k = parse("#000").unwrap();
         let ratio = w.contrast(&k);
         assert!((ratio - 21.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn rgb_new_validation() {
+        assert!(Rgb::new(0, 128, 255).is_ok());
+        assert!(Rgb::new(-1, 0, 0).is_err());
+        assert!(Rgb::new(0, 256, 0).is_err());
+        assert!(Rgb { r: 1, g: 2, b: 3 }.is_valid());
+        assert!(!Rgb { r: 300, g: 0, b: 0 }.is_valid());
+        assert_eq!(Rgb { r: 1, g: 2, b: 3 }.to_hex().unwrap(), "#010203");
+        assert!(Rgb { r: -1, g: 0, b: 0 }.to_hex().is_err());
+        assert_eq!(Rgb { r: 1, g: 2, b: 3 }.to_string(), "rgb(1, 2, 3)");
+    }
+
+    #[test]
+    fn hsl_new_and_convert() {
+        assert!(Hsl::new(0.0, 0.0, 0.0).is_ok());
+        assert!(Hsl::new(360.0, 100.0, 100.0).is_ok());
+        assert!(Hsl::new(-1.0, 50.0, 50.0).is_err());
+        assert!(Hsl::new(0.0, 101.0, 50.0).is_err());
+        assert!(Hsl::new(0.0, 50.0, -1.0).is_err());
+
+        let red = Hsl::new(0.0, 100.0, 50.0).unwrap().to_rgb();
+        assert_eq!(red, Rgb { r: 255, g: 0, b: 0 });
+        let gray = Hsl::new(0.0, 0.0, 50.0).unwrap().to_rgb();
+        assert_eq!(gray.r, gray.g);
+        assert_eq!(gray.g, gray.b);
+    }
+
+    #[test]
+    fn hcl_new_validation() {
+        assert!(Hcl::new(0.0, 0.0, 0.0).is_ok());
+        assert!(Hcl::new(360.0, 100.0, 100.0).is_ok());
+        assert!(Hcl::new(361.0, 0.0, 50.0).is_err());
+        assert!(Hcl::new(0.0, -1.0, 50.0).is_err());
+        assert!(Hcl::new(0.0, 0.0, 101.0).is_err());
+
+        let white = Hcl::new(0.0, 0.0, 100.0).unwrap().to_rgb();
+        assert_eq!(
+            white,
+            Rgb {
+                r: 255,
+                g: 255,
+                b: 255
+            }
+        );
+        let black = Hcl::new(0.0, 0.0, 0.0).unwrap().to_rgb();
+        assert_eq!(black, Rgb { r: 0, g: 0, b: 0 });
+    }
+
+    #[test]
+    fn oklch_new_validation() {
+        assert!(Oklch::new(0.0, 0.0, 0.0).is_ok());
+        assert!(Oklch::new(1.0, 0.4, 360.0).is_ok());
+        assert!(Oklch::new(1.1, 0.0, 0.0).is_err());
+        assert!(Oklch::new(0.5, -0.1, 0.0).is_err());
+        assert!(Oklch::new(0.5, 0.0, 361.0).is_err());
+
+        let gray = Oklch::new(0.6, 0.0, 0.0).unwrap().to_rgb();
+        assert!(gray.is_valid());
+        assert_eq!(gray.r, gray.g);
+        assert_eq!(gray.g, gray.b);
+    }
+
+    #[test]
+    fn cmyk_new_and_convert() {
+        assert!(Cmyk::new(0.0, 0.0, 0.0, 0.0).is_ok());
+        assert!(Cmyk::new(100.0, 100.0, 100.0, 100.0).is_ok());
+        assert!(Cmyk::new(-1.0, 0.0, 0.0, 0.0).is_err());
+        assert!(Cmyk::new(0.0, 0.0, 0.0, 101.0).is_err());
+
+        let red = Cmyk::new(0.0, 100.0, 100.0, 0.0).unwrap().to_rgb();
+        assert_eq!(red, Rgb { r: 255, g: 0, b: 0 });
+        let black = Cmyk::new(0.0, 0.0, 0.0, 100.0).unwrap().to_rgb();
+        assert_eq!(black, Rgb { r: 0, g: 0, b: 0 });
+        let white = Cmyk::new(0.0, 0.0, 0.0, 0.0).unwrap().to_rgb();
+        assert_eq!(
+            white,
+            Rgb {
+                r: 255,
+                g: 255,
+                b: 255
+            }
+        );
+    }
+
+    #[test]
+    fn rgb_to_cmyk_known() {
+        let c = parse("#FF0000").unwrap();
+        let (cy, m, y, k) = c.to_cmyk();
+        assert!((cy - 0.0).abs() < 0.01);
+        assert!((m - 100.0).abs() < 0.5);
+        assert!((y - 100.0).abs() < 0.5);
+        assert!((k - 0.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn parse_variants() {
+        assert_eq!(parse("  #ff5733  ").unwrap().to_hex(), "#FF5733");
+        assert_eq!(parse("ff5733").unwrap().to_hex(), "#FF5733");
+        assert_eq!(parse("RGB(255, 87, 51)").unwrap().to_hex(), "#FF5733");
+        assert_eq!(parse("hsl(120, 100%, 25%)").unwrap().to_hex(), "#008000");
+        assert!(parse("rgb(1,2)").is_err());
+        assert!(parse("rgb(a,b,c)").is_err());
+        assert!(parse("cmyk(0,0,0)").is_err());
+        assert!(parse("hsl(400, 50, 50)").is_err());
+        assert!(parse("oklch(2, 0, 0)").is_err());
+        assert!(parse("#12345").is_err());
+        assert!(parse("").is_err());
+    }
+
+    #[test]
+    fn is_valid_hex_cases() {
+        assert!(is_valid_hex("#ff5733"));
+        assert!(is_valid_hex("ff5733"));
+        assert!(is_valid_hex("#f53"));
+        assert!(!is_valid_hex("#ff573"));
+        assert!(!is_valid_hex("#gg5733"));
+        assert!(!is_valid_hex("hello"));
+        assert!(!is_valid_hex(""));
+    }
+
+    #[test]
+    fn luminance_bounds() {
+        assert_eq!(parse("#000").unwrap().luminance(), 0.0);
+        assert!((parse("#fff").unwrap().luminance() - 1.0).abs() < 0.001);
+    }
+
+    #[test]
+    fn contrast_self_is_one() {
+        let c = parse("#808080").unwrap();
+        assert!((c.contrast(&c) - 1.0).abs() < 0.001);
+    }
+
+    #[test]
+    fn display_impls() {
+        let c = parse("#336699").unwrap();
+        assert_eq!(c.to_string(), "#336699");
+        assert_eq!(format!("{}", c.rgb), "rgb(51, 102, 153)");
     }
 }

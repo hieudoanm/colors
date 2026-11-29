@@ -17,10 +17,8 @@ const LOGO =
     : '/favicon.svg';
 
 const NAV_LINKS = [
-  { label: 'Features', href: '#features' },
-  { label: 'Demo', href: '#demo' },
   { label: 'App', href: '/app/' },
-  { label: 'Install', href: '#install' },
+  { label: 'Downloads', href: '/downloads/' },
 ];
 
 const DESCRIPTION =

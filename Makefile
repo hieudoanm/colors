@@ -9,6 +9,9 @@ build:
 test:
 	cargo test --workspace
 
+coverage:
+	cargo llvm-cov --workspace --fail-under-lines 80 --fail-under-functions 80
+
 clippy:
 	cargo clippy --workspace --all-targets
 

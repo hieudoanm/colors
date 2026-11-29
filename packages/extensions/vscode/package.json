@@ -1,0 +1,74 @@
+{
+  "name": "colors-vscode",
+  "displayName": "Colors",
+  "description": "Highlight, pick and convert colours — powered by the colors Rust engine compiled to WebAssembly.",
+  "version": "0.0.1",
+  "publisher": "hieudoanm",
+  "license": "MIT",
+  "packageManager": "pnpm@12.23.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hieudoanm/colors",
+    "directory": "packages/extensions/vscode"
+  },
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Colors",
+      "properties": {
+        "colors.highlight.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight colour literals with their actual colour."
+        },
+        "colors.hover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show colour space conversions on hover."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "colors.convert",
+        "title": "Colors: Convert Colour",
+        "category": "Colors"
+      }
+    ]
+  },
+  "scripts": {
+    "format": "prettier --cache --write .",
+    "format:check": "prettier --cache --check .",
+    "prebuild": "node scripts/ensure-wasm.mjs",
+    "build": "tsc -p .",
+    "compile": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "pretest": "node scripts/ensure-wasm.mjs",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "package": "node scripts/ensure-wasm.mjs && tsc -p . && node -e \"require('fs').mkdirSync('vsix',{recursive:true})\" && vsce package --out vsix/colors-vscode.vsix"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "26.6.11",
+    "@types/vscode": "1.146.0",
+    "@vscode/vsce": "4.1.1",
+    "eslint": "10.16.0",
+    "globals": "^17.14.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "colors-zed"
+version = "0.0.1"
+edition = "2021"
+description = "Zed extension: colour conversion via the colors CLI"
+license = "MIT"
+repository = "https://github.com/hieudoanm/colors"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "=0.7.0"
