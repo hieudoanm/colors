@@ -1,0 +1,35 @@
+{
+  "name": "@colors/wasm",
+  "version": "0.0.1",
+  "description": "colors - WebAssembly bindings for colors-core",
+  "types": "./pkg/colors_wasm.d.ts",
+  "main": "./pkg/colors_wasm.js",
+  "exports": {
+    ".": {
+      "types": "./pkg/colors_wasm.d.ts",
+      "import": "./pkg/colors_wasm.js"
+    }
+  },
+  "keywords": [
+    "colors",
+    "color",
+    "wasm"
+  ],
+  "author": {
+    "name": "Hieu Doan",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "license": "MIT",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": "26.13.1"
+  },
+  "scripts": {
+    "lint": "make lint",
+    "test": "make test",
+    "build:wasm": "make build-wasm",
+    "build": "make build",
+    "format": "make format"
+  }
+}

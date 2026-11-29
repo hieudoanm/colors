@@ -1,0 +1,593 @@
+//! Colour conversions between HEX, RGB, HSL, HCL, OKLCH and CMYK.
+//!
+//! Math ported from the omni CLI `colors` module (itself a Go port); the
+//! formulas are the standard sRGB↔CIELAB/OKLab transforms.
+
+use std::fmt;
+
+pub const PI: f64 = std::f64::consts::PI;
+
+fn linearize(u: f64) -> f64 {
+    if u <= 0.04045 {
+        u / 12.92
+    } else {
+        ((u + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn delinearize(u: f64) -> f64 {
+    if u <= 0.0 {
+        0.0
+    } else if u >= 1.0 {
+        1.0
+    } else if u <= 0.0031308 {
+        12.92 * u
+    } else {
+        1.055 * u.powf(1.0 / 2.4) - 0.055
+    }
+}
+
+fn rgb_to_hsl(r: f64, g: f64, b: f64) -> (f64, f64, f64) {
+    let max = r.max(g).max(b);
+    let min = r.min(g).min(b);
+    let mut h = 0.0;
+    let mut s = 0.0;
+    let l = (max + min) / 2.0;
+    if max != min {
+        let d = max - min;
+        s = if l > 0.5 {
+            d / (2.0 - max - min)
+        } else {
+            d / (max + min)
+        };
+        if max == r {
+            h = (g - b) / d;
+            if g < b {
+                h += 6.0;
+            }
+        } else if max == g {
+            h = (b - r) / d + 2.0;
+        } else {
+            h = (r - g) / d + 4.0;
+        }
+        h *= 60.0;
+    }
+    (h, s * 100.0, l * 100.0)
+}
+
+fn rgb255_to_oklch(r: i32, g: i32, b: i32) -> (f64, f64, f64) {
+    let to_lin = |v: f64| {
+        let v = v / 255.0;
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let r = to_lin(r as f64);
+    let g = to_lin(g as f64);
+    let b = to_lin(b as f64);
+    let l_ = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+    let m_ = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+    let s_ = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+    let cl = l_.cbrt();
+    let cm = m_.cbrt();
+    let cs = s_.cbrt();
+    let l = 0.2104542553 * cl + 0.7936177850 * cm - 0.0040720468 * cs;
+    let a = 1.9779984951 * cl - 2.4285922050 * cm + 0.4505937099 * cs;
+    let bb = 0.0259040371 * cl + 0.7827717662 * cm - 0.8086757660 * cs;
+    let c = (a * a + bb * bb).sqrt();
+    let mut h = bb.atan2(a) * (180.0 / PI);
+    if h < 0.0 {
+        h += 360.0;
+    }
+    (l, c, h)
+}
+
+fn rgb255_to_hcl(r: i32, g: i32, b: i32) -> (f64, f64, f64) {
+    let r = linearize(r as f64 / 255.0);
+    let g = linearize(g as f64 / 255.0);
+    let b = linearize(b as f64 / 255.0);
+    let x = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b;
+    let y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
+    let z = 0.0193339 * r + 0.1191920 * g + 0.9503041 * b;
+    let f = |t: f64| {
+        if t > 0.008856 {
+            t.cbrt()
+        } else {
+            7.787 * t + 16.0 / 116.0
+        }
+    };
+    let fx = f(x / 0.95047);
+    let fy = f(y / 1.00000);
+    let fz = f(z / 1.08883);
+    let l = 116.0 * fy - 16.0;
+    let a = 500.0 * (fx - fy);
+    let bb = 200.0 * (fy - fz);
+    let c = (a * a + bb * bb).sqrt();
+    let mut h = bb.atan2(a) * (180.0 / PI);
+    if h < 0.0 {
+        h += 360.0;
+    }
+    (h, c, l)
+}
+
+fn rgb255_to_cmyk(r: i32, g: i32, b: i32) -> (f64, f64, f64, f64) {
+    let r = r as f64 / 255.0;
+    let g = g as f64 / 255.0;
+    let b = b as f64 / 255.0;
+    let k = 1.0 - r.max(g).max(b);
+    if k == 1.0 {
+        return (0.0, 0.0, 0.0, 1.0);
+    }
+    (
+        (1.0 - r - k) / (1.0 - k),
+        (1.0 - g - k) / (1.0 - k),
+        (1.0 - b - k) / (1.0 - k),
+        k,
+    )
+}
+
+/// sRGB channel triple, 0–255.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rgb {
+    pub r: i32,
+    pub g: i32,
+    pub b: i32,
+}
+
+impl Rgb {
+    pub fn new(r: i32, g: i32, b: i32) -> Result<Self, String> {
+        let c = Self { r, g, b };
+        if c.is_valid() {
+            Ok(c)
+        } else {
+            Err("RGB values must be between 0 and 255".to_string())
+        }
+    }
+
+    pub fn is_valid(&self) -> bool {
+        (0..=255).contains(&self.r) && (0..=255).contains(&self.g) && (0..=255).contains(&self.b)
+    }
+
+    pub fn to_hex(&self) -> Result<String, String> {
+        if !self.is_valid() {
+            return Err("invalid RGB value".to_string());
+        }
+        Ok(format!("#{:02X}{:02X}{:02X}", self.r, self.g, self.b))
+    }
+
+    /// (h° 0–360, s% 0–100, l% 0–100)
+    pub fn to_hsl(&self) -> (f64, f64, f64) {
+        rgb_to_hsl(
+            self.r as f64 / 255.0,
+            self.g as f64 / 255.0,
+            self.b as f64 / 255.0,
+        )
+    }
+
+    /// CMYK components scaled to 0–100.
+    pub fn to_cmyk(&self) -> (f64, f64, f64, f64) {
+        let (c, m, y, k) = rgb255_to_cmyk(self.r, self.g, self.b);
+        (c * 100.0, m * 100.0, y * 100.0, k * 100.0)
+    }
+
+    /// (h° 0–360, c 0–~100+, l 0–100) — CIELCH
+    pub fn to_hcl(&self) -> (f64, f64, f64) {
+        rgb255_to_hcl(self.r, self.g, self.b)
+    }
+
+    /// (L 0–1, C 0–~0.4, h° 0–360) — OKLCH
+    pub fn to_oklch(&self) -> (f64, f64, f64) {
+        rgb255_to_oklch(self.r, self.g, self.b)
+    }
+}
+
+impl fmt::Display for Rgb {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "rgb({}, {}, {})", self.r, self.g, self.b)
+    }
+}
+
+/// HSL colour: h in degrees, s/l in percent (0–100).
+#[derive(Debug, Clone, Copy)]
+pub struct Hsl {
+    pub h: f64,
+    pub s: f64,
+    pub l: f64,
+}
+
+impl Hsl {
+    pub fn new(h: f64, s: f64, l: f64) -> Result<Self, String> {
+        if !(0.0..=360.0).contains(&h) || !(0.0..=100.0).contains(&s) || !(0.0..=100.0).contains(&l)
+        {
+            return Err("HSL: h must be 0–360, s/l must be 0–100".to_string());
+        }
+        Ok(Self { h, s, l })
+    }
+
+    pub fn to_rgb(&self) -> Rgb {
+        let h = self.h.rem_euclid(360.0);
+        let s = self.s / 100.0;
+        let l = self.l / 100.0;
+        let c = (1.0 - (2.0 * l - 1.0).abs()) * s;
+        let x = c * (1.0 - ((h / 60.0) % 2.0 - 1.0).abs());
+        let m = l - c / 2.0;
+        let (mut r, mut g, mut b) = (0.0, 0.0, 0.0);
+        if h < 60.0 {
+            r = c;
+            g = x;
+        } else if h < 120.0 {
+            r = x;
+            g = c;
+        } else if h < 180.0 {
+            g = c;
+            b = x;
+        } else if h < 240.0 {
+            g = x;
+            b = c;
+        } else if h < 300.0 {
+            r = x;
+            b = c;
+        } else {
+            r = c;
+            b = x;
+        }
+        let ch = |v: f64| -> i32 { (v * 255.0).round().clamp(0.0, 255.0) as i32 };
+        Rgb {
+            r: ch(r + m),
+            g: ch(g + m),
+            b: ch(b + m),
+        }
+    }
+}
+
+/// CIELCH: h in degrees, c ≥ 0, l 0–100.
+#[derive(Debug, Clone, Copy)]
+pub struct Hcl {
+    pub h: f64,
+    pub c: f64,
+    pub l: f64,
+}
+
+impl Hcl {
+    pub fn new(h: f64, c: f64, l: f64) -> Result<Self, String> {
+        if !(0.0..=360.0).contains(&h) || c < 0.0 || !(0.0..=100.0).contains(&l) {
+            return Err("HCL: h must be 0–360, c ≥ 0, l must be 0–100".to_string());
+        }
+        Ok(Self { h, c, l })
+    }
+
+    pub fn to_rgb(&self) -> Rgb {
+        let h_rad = self.h * PI / 180.0;
+        let a = self.c * h_rad.cos();
+        let b = self.c * h_rad.sin();
+        let fy = (self.l + 16.0) / 116.0;
+        let fx = a / 500.0 + fy;
+        let fz = fy - b / 200.0;
+        let finv = |t: f64| {
+            if t * t * t > 0.008856 {
+                t * t * t
+            } else {
+                (t - 16.0 / 116.0) / 7.787
+            }
+        };
+        let x = 0.95047 * finv(fx);
+        let y = 1.00000 * finv(fy);
+        let z = 1.08883 * finv(fz);
+        let r = 3.2404542 * x - 1.5371385 * y - 0.4985314 * z;
+        let g = -0.9692660 * x + 1.8760108 * y + 0.0415560 * z;
+        let b = 0.0556434 * x - 0.2040259 * y + 1.0572252 * z;
+        let ch = |v: f64| -> i32 { (delinearize(v) * 255.0).round().clamp(0.0, 255.0) as i32 };
+        Rgb {
+            r: ch(r),
+            g: ch(g),
+            b: ch(b),
+        }
+    }
+}
+
+/// OKLCH: l 0–1, c ≥ 0, h in degrees.
+#[derive(Debug, Clone, Copy)]
+pub struct Oklch {
+    pub l: f64,
+    pub c: f64,
+    pub h: f64,
+}
+
+impl Oklch {
+    pub fn new(l: f64, c: f64, h: f64) -> Result<Self, String> {
+        if !(0.0..=1.0).contains(&l) || c < 0.0 || !(0.0..=360.0).contains(&h) {
+            return Err("OKLCH: l must be 0–1, c ≥ 0, h must be 0–360".to_string());
+        }
+        Ok(Self { l, c, h })
+    }
+
+    pub fn to_rgb(&self) -> Rgb {
+        let h_rad = self.h * PI / 180.0;
+        let a = self.c * h_rad.cos();
+        let b = self.c * h_rad.sin();
+        let l_ = self.l + 0.3963377774 * a + 0.2158037573 * b;
+        let m_ = self.l - 0.1055613458 * a - 0.0638541728 * b;
+        let s_ = self.l - 0.0894841775 * a - 1.2914855480 * b;
+        let cl = l_.cbrt();
+        let cm = m_.cbrt();
+        let cs = s_.cbrt();
+        let r = 4.0767416621 * cl - 3.3077115913 * cm + 0.2309699292 * cs;
+        let g = -1.2684380046 * cl + 2.6097574011 * cm - 0.3413193965 * cs;
+        let b = -0.0041960863 * cl - 0.7034186147 * cm + 1.7076147010 * cs;
+        let ch = |v: f64| -> i32 { (delinearize(v) * 255.0).round().clamp(0.0, 255.0) as i32 };
+        Rgb {
+            r: ch(r),
+            g: ch(g),
+            b: ch(b),
+        }
+    }
+}
+
+/// CMYK components in percent (0–100).
+#[derive(Debug, Clone, Copy)]
+pub struct Cmyk {
+    pub c: f64,
+    pub m: f64,
+    pub y: f64,
+    pub k: f64,
+}
+
+impl Cmyk {
+    pub fn new(c: f64, m: f64, y: f64, k: f64) -> Result<Self, String> {
+        for v in [c, m, y, k] {
+            if !(0.0..=100.0).contains(&v) {
+                return Err("CMYK components must be between 0 and 100".to_string());
+            }
+        }
+        Ok(Self { c, m, y, k })
+    }
+
+    pub fn to_rgb(&self) -> Rgb {
+        let c = self.c / 100.0;
+        let m = self.m / 100.0;
+        let y = self.y / 100.0;
+        let k = self.k / 100.0;
+        let ch = |comp: f64| -> i32 {
+            ((1.0 - (comp * (1.0 - k) + k).min(1.0)) * 255.0)
+                .round()
+                .clamp(0.0, 255.0) as i32
+        };
+        Rgb {
+            r: ch(c),
+            g: ch(m),
+            b: ch(y),
+        }
+    }
+}
+
+/// Any parsed colour — stores the sRGB triple; conversions are computed on
+/// demand so every colour space round-trips through one canonical form.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Color {
+    pub rgb: Rgb,
+}
+
+impl Color {
+    pub fn from_rgb(rgb: Rgb) -> Self {
+        Self { rgb }
+    }
+
+    pub fn to_hex(&self) -> String {
+        format!("#{:02X}{:02X}{:02X}", self.rgb.r, self.rgb.g, self.rgb.b)
+    }
+
+    pub fn to_hsl(&self) -> Hsl {
+        let (h, s, l) = self.rgb.to_hsl();
+        Hsl { h, s, l }
+    }
+
+    pub fn to_hcl(&self) -> (f64, f64, f64) {
+        self.rgb.to_hcl()
+    }
+
+    pub fn to_oklch(&self) -> (f64, f64, f64) {
+        self.rgb.to_oklch()
+    }
+
+    pub fn to_cmyk(&self) -> (f64, f64, f64, f64) {
+        self.rgb.to_cmyk()
+    }
+
+    /// Relative luminance (WCAG), 0–1.
+    pub fn luminance(&self) -> f64 {
+        let f = |v: i32| linearize(v as f64 / 255.0);
+        0.2126 * f(self.rgb.r) + 0.7152 * f(self.rgb.g) + 0.0722 * f(self.rgb.b)
+    }
+
+    /// WCAG contrast ratio against another colour, 1–21.
+    pub fn contrast(&self, other: &Color) -> f64 {
+        let (a, b) = (self.luminance(), other.luminance());
+        let (hi, lo) = if a > b { (a, b) } else { (b, a) };
+        (hi + 0.05) / (lo + 0.05)
+    }
+}
+
+impl fmt::Display for Color {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.to_hex())
+    }
+}
+
+fn parse_hex(s: &str) -> Result<Color, String> {
+    let mut hex = s.trim().trim_start_matches('#').to_string();
+    if hex.len() == 3 {
+        hex = hex.chars().flat_map(|c| [c, c]).collect();
+    }
+    if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(format!("invalid hex colour: {s}"));
+    }
+    let r = i32::from_str_radix(&hex[0..2], 16).map_err(|e| e.to_string())?;
+    let g = i32::from_str_radix(&hex[2..4], 16).map_err(|e| e.to_string())?;
+    let b = i32::from_str_radix(&hex[4..6], 16).map_err(|e| e.to_string())?;
+    Ok(Color::from_rgb(Rgb { r, g, b }))
+}
+
+fn parse_nums(s: &str, what: &str) -> Result<Vec<f64>, String> {
+    s.split(',')
+        .map(|p| {
+            p.trim()
+                .trim_end_matches('%')
+                .parse::<f64>()
+                .map_err(|_| format!("invalid {what} component: {p}"))
+        })
+        .collect()
+}
+
+/// Parse a colour from `#hex`, `#rgb`, `rgb(r,g,b)`, `hsl(h,s%,l%)`,
+/// `hcl(h,c,l)`, `oklch(l,c,h)` or `cmyk(c,m,y,k)` notation.
+pub fn parse(input: &str) -> Result<Color, String> {
+    let s = input.trim();
+    let lower = s.to_ascii_lowercase();
+    if lower.starts_with("rgb(") {
+        let inner = s
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
+            .trim_end_matches(')');
+        let n = parse_nums(inner, "rgb")?;
+        if n.len() != 3 {
+            return Err("rgb() needs three components".to_string());
+        }
+        return Ok(Color::from_rgb(Rgb::new(
+            n[0].round() as i32,
+            n[1].round() as i32,
+            n[2].round() as i32,
+        )?));
+    }
+    if lower.starts_with("hsl(") {
+        let inner = s
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
+            .trim_end_matches(')');
+        let n = parse_nums(inner, "hsl")?;
+        if n.len() != 3 {
+            return Err("hsl() needs three components".to_string());
+        }
+        return Ok(Color::from_rgb(Hsl::new(n[0], n[1], n[2])?.to_rgb()));
+    }
+    if lower.starts_with("hcl(") {
+        let inner = s
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
+            .trim_end_matches(')');
+        let n = parse_nums(inner, "hcl")?;
+        if n.len() != 3 {
+            return Err("hcl() needs three components".to_string());
+        }
+        return Ok(Color::from_rgb(Hcl::new(n[0], n[1], n[2])?.to_rgb()));
+    }
+    if lower.starts_with("oklch(") {
+        let inner = s
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
+            .trim_end_matches(')');
+        let n = parse_nums(inner, "oklch")?;
+        if n.len() != 3 {
+            return Err("oklch() needs three components".to_string());
+        }
+        return Ok(Color::from_rgb(Oklch::new(n[0], n[1], n[2])?.to_rgb()));
+    }
+    if lower.starts_with("cmyk(") {
+        let inner = s
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '(')
+            .trim_end_matches(')');
+        let n = parse_nums(inner, "cmyk")?;
+        if n.len() != 4 {
+            return Err("cmyk() needs four components".to_string());
+        }
+        return Ok(Color::from_rgb(Cmyk::new(n[0], n[1], n[2], n[3])?.to_rgb()));
+    }
+    if (s.starts_with('#') || s.len() == 3 || s.len() == 6)
+        && s.chars().all(|c| c.is_ascii_hexdigit() || c == '#')
+    {
+        return parse_hex(s);
+    }
+    Err(format!("unrecognised colour: {input}"))
+}
+
+pub fn is_valid_hex(hex: &str) -> bool {
+    let h = hex.trim().trim_start_matches('#');
+    (h.len() == 6 || h.len() == 3) && h.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hex_roundtrip() {
+        let c = parse("#ff5733").unwrap();
+        assert_eq!(c.to_hex(), "#FF5733");
+        assert_eq!(
+            c.rgb,
+            Rgb {
+                r: 255,
+                g: 87,
+                b: 51
+            }
+        );
+    }
+
+    #[test]
+    fn short_hex() {
+        let c = parse("#f53").unwrap();
+        assert_eq!(c.to_hex(), "#FF5533");
+    }
+
+    #[test]
+    fn rgb_parse() {
+        let c = parse("rgb(255, 87, 51)").unwrap();
+        assert_eq!(c.to_hex(), "#FF5733");
+    }
+
+    #[test]
+    fn hsl_roundtrip() {
+        let c = parse("hsl(11, 100%, 60%)").unwrap();
+        let (h, s, l) = c.rgb.to_hsl();
+        assert!((h - 11.0).abs() < 1.0);
+        assert!(s > 99.0);
+        assert!((l - 60.0).abs() < 1.0);
+    }
+
+    #[test]
+    fn hcl_oklch_cmyk_parse() {
+        for input in [
+            "hcl(20, 80, 50)",
+            "oklch(0.6, 0.15, 250)",
+            "cmyk(0, 50, 100, 0)",
+        ] {
+            let c = parse(input).unwrap();
+            assert!(is_valid_hex(&c.to_hex()));
+        }
+    }
+
+    #[test]
+    fn black_white() {
+        assert_eq!(parse("#000").unwrap().rgb, Rgb { r: 0, g: 0, b: 0 });
+        assert_eq!(
+            parse("#ffffff").unwrap().rgb,
+            Rgb {
+                r: 255,
+                g: 255,
+                b: 255
+            }
+        );
+    }
+
+    #[test]
+    fn invalid() {
+        assert!(parse("#gg0000").is_err());
+        assert!(parse("rgb(300,0,0)").is_err());
+        assert!(parse("hello").is_err());
+    }
+
+    #[test]
+    fn contrast_white_black() {
+        let w = parse("#fff").unwrap();
+        let k = parse("#000").unwrap();
+        let ratio = w.contrast(&k);
+        assert!((ratio - 21.0).abs() < 0.01);
+    }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "colors-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Color conversion and palette generation CLI"
+
+[[bin]]
+name = "colors"
+path = "src/main.rs"
+
+[dependencies]
+colors-core = { path = "../colors-core" }
+clap = { version = "4.5", features = ["derive"] }
+serde_json = "1"

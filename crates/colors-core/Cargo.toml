@@ -1,0 +1,10 @@
+[package]
+name = "colors-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Colour conversions and palette math for the colors CLI"
+
+[lib]
+name = "color"
+path = "src/lib.rs"
