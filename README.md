@@ -64,6 +64,25 @@ colors random 5                             # five random colors
 colors random 3 --seed 7 --json             # reproducible, machine-readable
 ```
 
+## Repository layout
+
+```text
+crates/
+  colors-core/    # conversions, palette math, embedded Figma palette data
+  colors-cli/     # `colors` binary (clap)
+  colors-wasm/    # wasm-bindgen build consumed by the web playground
+packages/
+  landing/        # Next.js static site: landing + /app playground + /docs
+  extensions/     # VS Code, Zed and JetBrains extensions over colors-wasm
+scripts/          # install.sh / install-local.sh / svg-to-png.sh / sync-assets.sh
+assets/           # branding + demo assets (svg → png via svg-to-png.sh)
+docs/             # usage.md (full CLI reference), development.md
+```
+
+Editor extensions (`packages/extensions/`) run the same conversion engine in
+the editor via the WASM build — pick a color under the cursor and see HEX/RGB/
+HSL/OKLCH/CMYK instantly.
+
 ## Documentation
 
 - [Usage](docs/usage.md) — full CLI reference
