@@ -22,7 +22,7 @@ export const findColors = (
         start: match.index,
         end: match.index + match[0].length,
         raw: match[0],
-        conv
+        conv,
       });
     }
   }

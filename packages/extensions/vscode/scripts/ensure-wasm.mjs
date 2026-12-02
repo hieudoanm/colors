@@ -19,6 +19,6 @@ const makefile = path.join(
   'Makefile'
 );
 const result = spawnSync('make', ['-f', makefile, 'build-wasm-node'], {
-  stdio: 'inherit'
+  stdio: 'inherit',
 });
 process.exit(result.status ?? 1);

@@ -12,14 +12,14 @@ export default defineConfig([
       '**/coverage/**',
       '**/node_modules/**',
       '**/wasm/**',
-      'vsix/**'
-    ]
+      'vsix/**',
+    ],
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     plugins: { js },
     extends: ['js/recommended'],
-    languageOptions: { globals: { ...globals.browser, ...globals.node } }
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   tseslint.configs.recommended,
   {
@@ -27,7 +27,7 @@ export default defineConfig([
     rules: {
       // Arrow functions only: no `function` declarations; function expressions
       // remain allowed for constructor mocks (e.g. `vi.fn(function () {})`).
-      'func-style': ['error', 'expression', { allowArrowFunctions: true }]
-    }
-  }
+      'func-style': ['error', 'expression', { allowArrowFunctions: true }],
+    },
+  },
 ]);

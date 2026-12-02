@@ -6,28 +6,28 @@ const FORMATS: { label: string; value: (c: Conversion) => string }[] = [
   { label: 'HEX', value: (c) => c.hex },
   {
     label: 'RGB',
-    value: (c) => `rgb(${c.rgb.r}, ${c.rgb.g}, ${c.rgb.b})`
+    value: (c) => `rgb(${c.rgb.r}, ${c.rgb.g}, ${c.rgb.b})`,
   },
   {
     label: 'HSL',
     value: (c) =>
-      `hsl(${c.hsl.h.toFixed(2)}, ${c.hsl.s.toFixed(2)}%, ${c.hsl.l.toFixed(2)}%)`
+      `hsl(${c.hsl.h.toFixed(2)}, ${c.hsl.s.toFixed(2)}%, ${c.hsl.l.toFixed(2)}%)`,
   },
   {
     label: 'HCL',
     value: (c) =>
-      `hcl(${c.hcl.h.toFixed(2)}, ${c.hcl.c.toFixed(2)}, ${c.hcl.l.toFixed(2)})`
+      `hcl(${c.hcl.h.toFixed(2)}, ${c.hcl.c.toFixed(2)}, ${c.hcl.l.toFixed(2)})`,
   },
   {
     label: 'OKLCH',
     value: (c) =>
-      `oklch(${c.oklch.l.toFixed(3)}, ${c.oklch.c.toFixed(3)}, ${c.oklch.h.toFixed(2)})`
+      `oklch(${c.oklch.l.toFixed(3)}, ${c.oklch.c.toFixed(3)}, ${c.oklch.h.toFixed(2)})`,
   },
   {
     label: 'CMYK',
     value: (c) =>
-      `cmyk(${c.cmyk.c.toFixed(1)}%, ${c.cmyk.m.toFixed(1)}%, ${c.cmyk.y.toFixed(1)}%, ${c.cmyk.k.toFixed(1)}%)`
-  }
+      `cmyk(${c.cmyk.c.toFixed(1)}%, ${c.cmyk.m.toFixed(1)}%, ${c.cmyk.y.toFixed(1)}%, ${c.cmyk.k.toFixed(1)}%)`,
+  },
 ];
 
 export const formatValue = (conv: Conversion, label: string): string =>
@@ -49,7 +49,7 @@ export class ColorsDocumentColorProvider
         found.conv.rgb.g / 255,
         found.conv.rgb.b / 255,
         1
-      )
+      ),
     }));
   }
 
@@ -70,7 +70,7 @@ export class ColorsDocumentColorProvider
       const value = f.value(found.conv);
       return {
         label: `${f.label}: ${value}`,
-        textEdit: vscode.TextEdit.replace(context.range, value)
+        textEdit: vscode.TextEdit.replace(context.range, value),
       };
     });
   }

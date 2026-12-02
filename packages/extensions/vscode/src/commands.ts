@@ -17,7 +17,7 @@ const pickFormat = async (
     FORMATS.map((f) => ({
       label: f,
       description: formatValue(conv, f),
-      value: formatValue(conv, f)
+      value: formatValue(conv, f),
     })),
     { placeHolder: `Conversions for ${conv.hex}` }
   );
@@ -45,7 +45,7 @@ export const registerCommands = (context: vscode.ExtensionContext): void => {
       const input = await vscode.window.showInputBox({
         prompt:
           'Colour to convert (#hex, rgb(), hsl(), hcl(), oklch(), cmyk())',
-        placeHolder: '#be185d'
+        placeHolder: '#be185d',
       });
       if (!input) return;
       const conv = convert(input);

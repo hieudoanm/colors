@@ -8,16 +8,15 @@ compiled to WebAssembly.
 
 - `wasm/` — generated `wasm-bindgen --target nodejs` output of
   `crates/colors-wasm` (gitignored; `scripts/ensure-wasm.mjs` builds it via
-  `make -C crates/colors-wasm build-wasm-node` when missing). All colour
-  math goes through this module — never reimplement parsing/conversion in
-  TypeScript.
-- `src/wasm.ts` — loads `wasm/colors_wasm.js` (self-initialising CJS) and
-  wraps the JSON-string API into typed helpers.
+  `make -C crates/colors-wasm build-wasm-node` when missing). All colour math
+  goes through this module — never reimplement parsing/conversion in TypeScript.
+- `src/wasm.ts` — loads `wasm/colors_wasm.js` (self-initialising CJS) and wraps
+  the JSON-string API into typed helpers.
 - `src/scan.ts` — pure-ish scanner: regex candidates → `convert()` filter.
   Inject the convert fn in tests.
-- `src/highlight.ts` — background decorations, one
-  `TextEditorDecorationType` per unique colour (cached, disposed when
-  unused), refreshed on editor/selection/text/config change (150 ms debounce).
+- `src/highlight.ts` — background decorations, one `TextEditorDecorationType`
+  per unique colour (cached, disposed when unused), refreshed on
+  editor/selection/text/config change (150 ms debounce).
 - `src/providers.ts` — `DocumentColorProvider` (native decorators + format
   `ColorPresentation`s) and `HoverProvider` (conversion table).
 - `src/commands.ts` — `colors.convert` and `colors.copyValue` commands.
@@ -43,12 +42,12 @@ pnpm --filter colors-vscode package
 - Recognised notation is exactly what `colors-core` parses: comma-separated
   `#hex`/`rgb()`/`hsl()`/`hcl()`/`oklch()`/`cmyk()`. Do not extend the regex
   beyond what the engine accepts.
-- Follow the repo-level AGENTS.md and the mars extension rules: strict TS,
-  no `any`, arrow-function style (`func-style` lint), dispose every
-  registration, keep files ≤200 lines where practical.
+- Follow the repo-level AGENTS.md and the mars extension rules: strict TS, no
+  `any`, arrow-function style (`func-style` lint), dispose every registration,
+  keep files ≤200 lines where practical.
 - Tests: vitest, node environment — the nodejs-target wasm loads natively.
-- `.vscodeignore` keeps `src/`, tests and configs out of the vsix; `wasm/`
-  and `out/` must stay included.
+- `.vscodeignore` keeps `src/`, tests and configs out of the vsix; `wasm/` and
+  `out/` must stay included.
 
 ## Validation
 

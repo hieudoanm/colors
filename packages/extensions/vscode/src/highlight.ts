@@ -70,7 +70,7 @@ export class ColorHighlighter {
     if (cached) return cached;
     const type = vscode.window.createTextEditorDecorationType({
       backgroundColor: this.colorWithAlpha(key),
-      borderRadius: '2px'
+      borderRadius: '2px',
     });
     this.decorationCache.set(key, type);
     return type;

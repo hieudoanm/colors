@@ -43,7 +43,7 @@ export const loadWasm = (): WasmApi => {
       figma_closest: (hex) => parse(raw.figma_closest(hex)),
       figma_palette: (name) => parse(raw.figma_palette(name)),
       figma_palette_names: () =>
-        JSON.parse(raw.figma_palette_names()) as string[]
+        JSON.parse(raw.figma_palette_names()) as string[],
     };
   }
   return cached;
