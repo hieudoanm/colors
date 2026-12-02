@@ -2,7 +2,7 @@
 
 Guide for coding agents working in this repository.
 
-## Project
+## Overview
 
 `colors` is a Rust CLI for color conversion and palette generation, fully
 offline in a single static binary. Commands: `convert`, `rgb`, `hsl`, `hcl`,
@@ -97,7 +97,7 @@ MIT):
 - Update `README.md`, `docs/`, and the landing page demo output when
   behaviour changes; keep demo text matching real CLI output.
 
-## CI (`.github/workflows/ci.yaml`)
+## CI
 
 Jobs: `cli-quality` (fmt+clippy+test on ubuntu), `wasm-build`
 (`wasm32-unknown-unknown`), `cli-build` (matrix macos arm64/x86_64, ubuntu,

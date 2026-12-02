@@ -4,7 +4,7 @@ VS Code extension (`colors-vscode`, publisher `hieudoanm`) that highlights,
 picks and converts colour literals using the repo's own `colors-core` engine
 compiled to WebAssembly.
 
-## Architecture
+## Structure
 
 - `wasm/` — generated `wasm-bindgen --target nodejs` output of
   `crates/colors-wasm` (gitignored; `scripts/ensure-wasm.mjs` builds it via
@@ -23,7 +23,17 @@ compiled to WebAssembly.
 - `src/commands.ts` — `colors.convert` and `colors.copyValue` commands.
 - `src/extension.ts` — activation wiring only.
 
-## Contracts
+## Commands
+
+```bash
+pnpm --filter colors-vscode typecheck
+pnpm --filter colors-vscode lint
+pnpm --filter colors-vscode test
+pnpm --filter colors-vscode build
+pnpm --filter colors-vscode package
+```
+
+## Conventions
 
 - `package.json` is public API: command IDs (`colors.convert`,
   `colors.copyValue`), configuration keys (`colors.highlight.enabled`,
@@ -33,9 +43,6 @@ compiled to WebAssembly.
 - Recognised notation is exactly what `colors-core` parses: comma-separated
   `#hex`/`rgb()`/`hsl()`/`hcl()`/`oklch()`/`cmyk()`. Do not extend the regex
   beyond what the engine accepts.
-
-## Conventions
-
 - Follow the repo-level AGENTS.md and the mars extension rules: strict TS,
   no `any`, arrow-function style (`func-style` lint), dispose every
   registration, keep files ≤200 lines where practical.
@@ -45,10 +52,4 @@ compiled to WebAssembly.
 
 ## Validation
 
-```bash
-pnpm --filter colors-vscode typecheck
-pnpm --filter colors-vscode lint
-pnpm --filter colors-vscode test
-pnpm --filter colors-vscode build
-pnpm --filter colors-vscode package
-```
+Same commands as above must pass; the vsix must include `wasm/` and `out/`.

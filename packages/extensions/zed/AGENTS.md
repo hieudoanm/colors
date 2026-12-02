@@ -6,7 +6,7 @@ plugin it contains **no** colour math — it shells out to the `colors` CLI
 (`Worktree::which`, else auto-downloads the matching `cli-colors-*`
 release asset via `zed::download_file`).
 
-## Layout
+## Structure
 
 | Path             | Holds                                                          |
 | ---------------- | -------------------------------------------------------------- |
@@ -16,7 +16,7 @@ release asset via `zed::download_file`).
 | `Makefile`       | `build` / `package` / `lint` / `format` / `clean`              |
 | `download/`      | `extension-zed-colors.tar.gz` release artifact                 |
 
-## Rules
+## Conventions
 
 - Build target is **`wasm32-wasip2`** (not `wasip1`, not
   `wasm32-unknown-unknown`). `make build`/`make package` handle it.
@@ -29,3 +29,16 @@ release asset via `zed::download_file`).
 - Keep `build_argv` (the shell-like arg splitter + subcommand validation)
   pure and unit-tested.
 - Release asset name is fixed: `extension-zed-colors.tar.gz`.
+
+## Commands
+
+```bash
+make build      # wasm32-wasip2 cdylib -> target/wasm32-wasip2/release
+make package    # + download/extension-zed-colors.tar.gz
+make lint|format|clean
+```
+
+## Validation
+
+`make build` + `make package` produce the release tarball; unit tests cover
+`build_argv`.

@@ -4,14 +4,6 @@ Next.js 16 (App Router) static-export landing page + Tailwind CSS v4 + DaisyUI
 5, deployed to GitHub Pages at `https://hieudoanm.github.io/colors/` (project
 site — `basePath: "/colors"`, `assetPrefix` likewise in production).
 
-## Conventions
-
-- Every colour computation goes through `@colors/wasm` (JSON-string results
-  parsed with `parseWasm` in `src/app/app/shared.ts`); never reimplement colour
-  math in TS. `WasmGate` wraps each tool page until `init()` resolves.
-- Tool pages live at `src/app/app/<slug>/page.tsx` and pull title/description/
-  component from the `COLOR_TOOLS` registry — add tools there, not per-page.
-
 ## Commands
 
 ```bash
@@ -45,6 +37,11 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 
 ## Conventions
 
+- Every colour computation goes through `@colors/wasm` (JSON-string results
+  parsed with `parseWasm` in `src/app/app/shared.ts`); never reimplement colour
+  math in TS. `WasmGate` wraps each tool page until `init()` resolves.
+- Tool pages live at `src/app/app/<slug>/page.tsx` and pull title/description/
+  component from the `COLOR_TOOLS` registry — add tools there, not per-page.
 - Keep `output: "export"` in `next.config.ts` — the site must build to static
   HTML in `out/`; no server features or API routes.
 - `basePath`/`assetPrefix` are `/colors` in production builds; `next/link` and
@@ -58,6 +55,11 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 - Terminal output must reflect real `colors` output — regenerate it if the CLI
   output format changes. Demo commands use the real subcommands (`convert`,
   `palette`, `figma`, `random`) and real flag names.
+
+## Validation
+
+`pnpm run lint` + `pnpm run typecheck` + `pnpm run test` (80% coverage) +
+`pnpm run build` (static export must produce `out/`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

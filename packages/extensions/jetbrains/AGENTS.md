@@ -7,7 +7,7 @@ Like the Zed extension it contains **no** colour math — the `Colors →`
 actions shell out to the `colors` CLI (path configurable in
 Settings → Tools → colors).
 
-## Layout
+## Structure
 
 | Path                                                 | Holds                                                        |
 | ---------------------------------------------------- | ------------------------------------------------------------ |
@@ -20,7 +20,7 @@ Settings → Tools → colors).
 | `src/main/kotlin/com/colors/idea/actions/`           | actions + `ColorsProcess` runner (IDE-bound)                 |
 | `build/distributions/`                               | `colors-jetbrains-<version>.zip` plugin artifact             |
 
-## Rules
+## Conventions
 
 - IDE target is IntelliJ IDEA Community **2024.3**, Kotlin JVM toolchain 21,
   Gradle wrapper 9.9.x — keep in sync with `vectors`/`mars` extensions.
@@ -30,3 +30,15 @@ Settings → Tools → colors).
   `invokeLater`; editor writes go through `WriteCommandAction`.
 - Run `./gradlew test koverVerify` before committing; `runIde` launches a
   sandbox IDE for manual testing.
+
+## Commands
+
+```bash
+./gradlew test koverVerify   # unit tests + 80% coverage gate
+./gradlew buildPlugin        # -> build/distributions/colors-jetbrains-<version>.zip
+./gradlew runIde             # sandbox IDE for manual testing
+```
+
+## Validation
+
+`./gradlew test koverVerify` must pass before committing.
