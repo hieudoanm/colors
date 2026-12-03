@@ -30,7 +30,7 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
   across all `hieudoanm/*/packages/landing` repos** — do not fork them; pass
   content via props instead.
 - `src/app/globals.css` — Tailwind v4 imports + the custom DaisyUI
-  `colors`/`colors-dark` themes.
+  `colors-light`/`colors-dark` themes.
 - `public/` — `favicon.ico`, `favicon.svg`, `logo.*`, `og.png`, `robots.txt`,
   `sitemap.xml`, `humans.txt`, `llms.txt`, served under `/colors/` in
   production.
@@ -47,8 +47,8 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 - `basePath`/`assetPrefix` are `/colors` in production builds; `next/link` and
   metadata get it automatically, raw `<img src>` paths must include it (see the
   `LOGO` constant in `layout.tsx`).
-- Themes are `colors` (light, default) and `colors-dark`; `ThemeToggle` persists
-  the choice in `localStorage` under `colors-theme`.
+- Themes are `colors-light` and `colors-dark` (dark default); `ThemeToggle`
+  persists the choice in `localStorage` under `colors-theme`.
 - Fonts: Inter via `next/font`; mono stack for terminal/code only.
 - Design follows the "AI unslop" rules: no filler badges, monospace only for
   code/commands, real CLI output in demos.

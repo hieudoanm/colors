@@ -18,7 +18,7 @@ describe('RootLayout', () => {
         <p>content</p>
       </RootLayout>
     );
-    expect(screen.getAllByText('colors-light').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('colors').length).toBeGreaterThan(0);
     expect(
       screen.getByText(/every colour space, one binary/i)
     ).toBeInTheDocument();

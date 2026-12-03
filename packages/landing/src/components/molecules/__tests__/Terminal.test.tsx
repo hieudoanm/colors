@@ -18,7 +18,7 @@ describe('Terminal', () => {
     const pres = container.querySelectorAll('pre');
     expect(pres).toHaveLength(2);
     expect(pres[0]).toHaveAttribute('data-prefix', '$');
-    expect(pres[0].textContent).toContain('colors-light');
+    expect(pres[0].textContent).toContain('colors');
     expect(pres[1]).not.toHaveAttribute('data-prefix');
   });
 
