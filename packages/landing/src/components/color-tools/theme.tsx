@@ -37,7 +37,7 @@ const THEME_SWATCH_DEFS: { key: string; label: string }[] = [
 
 const FALLBACK: Record<string, string> = {
   'colors-dark': '#818cf8',
-  colors: '#6366f1',
+  'colors-light': '#6366f1',
 };
 
 const useThemeColors = (): ThemeSwatch[] => {
