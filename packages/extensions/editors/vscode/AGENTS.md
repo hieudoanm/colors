@@ -1,4 +1,4 @@
-# AGENTS.md — packages/extensions/vscode
+# AGENTS.md — packages/extensions/editors/vscode
 
 VS Code extension (`colors-vscode`, publisher `hieudoanm`) that highlights,
 picks and converts colour literals using the repo's own `colors-core` engine

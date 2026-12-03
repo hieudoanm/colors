@@ -1,7 +1,7 @@
-# AGENTS.md — `packages/extensions/jetbrains`
+# AGENTS.md — `packages/extensions/editors/jetbrains`
 
 JetBrains IDE plugin for colors: Kotlin, built with the IntelliJ Platform
-Gradle plugin (2.x), modeled on `vectors/packages/extensions/jetbrains`.
+Gradle plugin (2.x), modeled on `vectors/packages/extensions/editors/jetbrains`.
 
 Like the Zed extension it contains **no** colour math — the `Colors →`
 actions shell out to the `colors` CLI (path configurable in

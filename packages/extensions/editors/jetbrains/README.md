@@ -34,7 +34,7 @@ so it supports every notation `colors-core` parses.
 ```
 
 Kotlin + IntelliJ Platform Gradle plugin (`org.jetbrains.intellij.platform`
-2.x), modeled on `vectors/packages/extensions/jetbrains`.
+2.x), modeled on `vectors/packages/extensions/editors/jetbrains`.
 
 ## Install
 

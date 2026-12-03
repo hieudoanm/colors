@@ -213,7 +213,7 @@ importers:
 
   crates/colors-wasm: {}
 
-  packages/extensions/vscode:
+  packages/extensions/editors/vscode:
     devDependencies:
       '@eslint/js':
         specifier: 10.0.1

@@ -1,4 +1,4 @@
-# AGENTS.md — `packages/extensions/zed`
+# AGENTS.md — `packages/extensions/editors/zed`
 
 Zed extension for colors: a Rust `cdylib` compiled to `wasm32-wasip2` that
 exposes a `/colors <args>` assistant slash command. Like the JetBrains

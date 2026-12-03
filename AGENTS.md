@@ -58,14 +58,14 @@ MIT):
   gitignored; CI builds it before the landing build.
 - `packages/landing/` — Next.js 16 static-export site (own AGENTS.md);
   `/app/` hosts WASM-powered browser tools.
-- `packages/extensions/vscode/` — VS Code extension (TypeScript): colour
+- `packages/extensions/editors/vscode/` — VS Code extension (TypeScript): colour
   highlighting, picker/hover, convert command. Loads `colors-core` via
   `colors-wasm` built for the `nodejs` wasm target into `wasm/` (generated
   by `scripts/ensure-wasm.mjs`, gitignored); `vsce package` → `vsix/`.
-- `packages/extensions/zed/` — Zed extension: Rust `cdylib` for
+- `packages/extensions/editors/zed/` — Zed extension: Rust `cdylib` for
   `wasm32-wasip2`, `/colors <args>` slash command shells out to the `colors`
   CLI (own AGENTS.md; workspace member, builds with `make build|package`).
-- `packages/extensions/jetbrains/` — IntelliJ plugin: Kotlin + IntelliJ
+- `packages/extensions/editors/jetbrains/` — IntelliJ plugin: Kotlin + IntelliJ
   Platform Gradle plugin 2.x, `Colors →` actions shell out to the `colors`
   CLI (own AGENTS.md; `./gradlew test koverVerify`, `buildPlugin`).
 - `assets/` — branding + demo media (own AGENTS.md/README.md).

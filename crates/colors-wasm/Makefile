@@ -23,4 +23,4 @@ build-wasm:
 build-wasm-node:
 	cargo build --release --target wasm32-unknown-unknown
 	cargo install wasm-bindgen-cli --version 0.2.130 --locked
-	wasm-bindgen --target nodejs --out-dir ../../packages/extensions/vscode/wasm ../../target/wasm32-unknown-unknown/release/colors_wasm.wasm
+	wasm-bindgen --target nodejs --out-dir ../../packages/extensions/editors/vscode/wasm ../../target/wasm32-unknown-unknown/release/colors_wasm.wasm
