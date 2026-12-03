@@ -12,9 +12,7 @@ const inter = Inter({ subsets: ['latin'] });
 const GITHUB = 'https://github.com/hieudoanm/colors';
 const BASE = process.env.NODE_ENV === 'production' ? '/colors' : '';
 const LOGO =
-  process.env.NODE_ENV === 'production'
-    ? '/colors/favicon.svg'
-    : '/favicon.svg';
+  process.env.NODE_ENV === 'production' ? '/colors/logo.svg' : '/favicon.svg';
 
 const NAV_LINKS = [
   { label: 'App', href: '/app/' },
