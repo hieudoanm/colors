@@ -14,11 +14,14 @@ const makefile = path.join(
   '..',
   '..',
   '..',
+  '..',
   'crates',
   'colors-wasm',
   'Makefile'
 );
+const crateDir = path.dirname(makefile);
 const result = spawnSync('make', ['-f', makefile, 'build-wasm-node'], {
+  cwd: crateDir,
   stdio: 'inherit',
 });
 process.exit(result.status ?? 1);
