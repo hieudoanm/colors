@@ -9,21 +9,21 @@ Delivery roadmap
 
 ## Normative documents
 
-| #   | Document                                                 | Governs                                                      |
-| --- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| 00  | [`00-overview.md`](00-overview.md)                       | Product vision and scope                                     |
-| 01  | [`01-requirements.md`](01-requirements.md)               | Functional/non-functional requirements                       |
-| 02  | [`02-features.md`](02-features.md)                       | User-visible behaviour                                       |
-| 03  | [`03-user-stories.md`](03-user-stories.md)               | User goals and acceptance scenarios                          |
-| 04  | [`04-architecture.md`](04-architecture.md)               | Crate boundaries, WASM boundary, workspace graph             |
-| 05  | [`05-data-model.md`](05-data-model.md)                   | Color models, palette model, Figma dataset                   |
-| 06  | [`06-api-specification.md`](06-api-specification.md)     | CLI commands, flags, JSON contract                           |
-| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Landing site, `/app` browser tools, editor extensions        |
-| 08  | [`08-tech-stack.md`](08-tech-stack.md)                   | Allowed technologies and dependency policy                   |
-| 09  | [`09-testing-strategy.md`](09-testing-strategy.md)       | Test layers, fixtures, acceptance criteria                   |
-| 10  | [`10-implementation-plan.md`](10-implementation-plan.md) | Phased delivery plan                                         |
-| 11  | [`11-deployment.md`](11-deployment.md)                   | CI, releases, GitHub Pages, installers                       |
-| 12  | [`12-operations.md`](12-operations.md)                   | Operations: monitoring, security, rollback                   |
+| #   | Document                                                 | Governs                                               |
+| --- | -------------------------------------------------------- | ----------------------------------------------------- |
+| 00  | [`00-overview.md`](00-overview.md)                       | Product vision and scope                              |
+| 01  | [`01-requirements.md`](01-requirements.md)               | Functional/non-functional requirements                |
+| 02  | [`02-features.md`](02-features.md)                       | User-visible behaviour                                |
+| 03  | [`03-user-stories.md`](03-user-stories.md)               | User goals and acceptance scenarios                   |
+| 04  | [`04-architecture.md`](04-architecture.md)               | Crate boundaries, WASM boundary, workspace graph      |
+| 05  | [`05-data-model.md`](05-data-model.md)                   | Color models, palette model, Figma dataset            |
+| 06  | [`06-api-specification.md`](06-api-specification.md)     | CLI commands, flags, JSON contract                    |
+| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Landing site, `/app` browser tools, editor extensions |
+| 08  | [`08-tech-stack.md`](08-tech-stack.md)                   | Allowed technologies and dependency policy            |
+| 09  | [`09-testing-strategy.md`](09-testing-strategy.md)       | Test layers, fixtures, acceptance criteria            |
+| 10  | [`10-implementation-plan.md`](10-implementation-plan.md) | Phased delivery plan                                  |
+| 11  | [`11-deployment.md`](11-deployment.md)                   | CI, releases, GitHub Pages, installers                |
+| 12  | [`12-operations.md`](12-operations.md)                   | Operations: monitoring, security, rollback            |
 
 ---
 
@@ -35,10 +35,10 @@ site's `/app` section, and editor extensions.
 
 ## 2. Target users
 
-| Persona            | Primary need                        | Desired outcome                  |
-| ------------------ | ----------------------------------- | -------------------------------- |
-| Developer/designer | Convert colors, generate palettes   | One offline CLI/WASM tool        |
-| Scripting user     | Machine-readable output             | `--json` on every command        |
+| Persona            | Primary need                      | Desired outcome           |
+| ------------------ | --------------------------------- | ------------------------- |
+| Developer/designer | Convert colors, generate palettes | One offline CLI/WASM tool |
+| Scripting user     | Machine-readable output           | `--json` on every command |
 
 ## 3. Scope and priorities
 
@@ -62,16 +62,16 @@ See [`01-requirements.md`](01-requirements.md).
 
 ## 6. Application surface
 
-| Surface            | Purpose                                   |
-| ------------------ | ----------------------------------------- |
-| `colors` CLI       | Static binary, all commands, `--json`     |
-| `colors-wasm`      | WASM build → `@colors/wasm` for the site  |
-| `packages/landing` | Next.js site + `/app/<slug>` browser tools|
-| Editor extensions  | VS Code, Zed, JetBrains                   |
+| Surface            | Purpose                                    |
+| ------------------ | ------------------------------------------ |
+| `colors` CLI       | Static binary, all commands, `--json`      |
+| `colors-wasm`      | WASM build → `@colors/wasm` for the site   |
+| `packages/landing` | Next.js site + `/app/<slug>` browser tools |
+| Editor extensions  | VS Code, Zed, JetBrains                    |
 
 ## 7. Technical architecture
 
-See [`04-architecture.md`](04-architecture.md) and [`architecture.md`](architecture.md).
+See [`04-architecture.md`](04-architecture.md) .
 
 ## 8. Current implementation status
 
