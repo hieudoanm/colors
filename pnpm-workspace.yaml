@@ -10,5 +10,5 @@ allowBuilds:
   '@vscode/vsce-sign': true
 
 overrides:
-  '@vscode/vsce>minimatch': 11.0.11
+  '@vscode/vsce>minimatch': 11.0.12
   '@tailwindcss/typography>postcss-selector-parser': 7.2.1
