@@ -125,7 +125,7 @@ const Downloads: FC = () => (
       { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
       {
         icon: PiPuzzlePiece,
-        title: 'Editor extensions',
+        title: 'Editors Extensions',
         cells: EXTENSIONS,
         note: (
           <>
