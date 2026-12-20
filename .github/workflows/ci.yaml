@@ -17,39 +17,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  cli-quality:
-    name: CLI - Quality
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Test
-        run: cargo test --workspace
-
-  cli-audit:
-    name: CLI - Audit
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      checks: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-      - name: Audit dependencies
-        uses: rustsec/audit-check@v2.0.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
   wasm-build:
     name: WASM - Build
     runs-on: ubuntu-latest
@@ -64,58 +31,6 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
       - name: Build colors-wasm
         run: cargo build -p colors-wasm --release --target wasm32-unknown-unknown
-
-  cli-build:
-    name: CLI - Build (${{ matrix.os }})
-    # Release binaries are only needed for the master-branch release job;
-    # PRs are covered by the `cli-quality` job.
-    if: github.event_name != 'pull_request'
-    needs: cli-quality
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            target: aarch64-apple-darwin
-          - os: macos-26-intel
-            target: x86_64-apple-darwin
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-          - os: ubuntu-26.04-arm
-            target: aarch64-unknown-linux-gnu
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-          - os: windows-11-arm
-            target: aarch64-pc-windows-msvc
-    runs-on: ${{ matrix.os }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-      - name: Build release
-        run: cargo build --release --target ${{ matrix.target }}
-      - name: Package binary
-        shell: bash
-        run: |
-          mkdir -p dist
-          ext=""
-          case "${{ matrix.os }}" in
-            windows-*) ext=".exe" ;;
-          esac
-          cp "target/${{ matrix.target }}/release/colors${ext}" "dist/cli-colors-${{ matrix.target }}${ext}"
-          chmod +x "dist/cli-colors-${{ matrix.target }}${ext}"
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: cli-colors-${{ matrix.os }}
-          path: dist/cli-colors-*
-          if-no-files-found: error
-          retention-days: 7
 
   extension-vscode:
     name: Extension - VS Code
@@ -235,19 +150,33 @@ jobs:
   release:
     name: Release
     if: github.ref == 'refs/heads/master'
-    needs: [cli-build, extension-vscode, extension-zed, extension-jetbrains]
+    needs: [extension-vscode, extension-zed, extension-jetbrains]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Download artifacts
-        uses: actions/download-artifact@v8.0.2
-        with:
-          path: dist
-          pattern: cli-colors-*
-          merge-multiple: true
+      - name: Download CLI artifacts (ci-cli)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha="${{ github.sha }}"
+          run_id=""
+          for i in $(seq 1 60); do
+            run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci-cli.yaml/runs?head_sha=${sha}&per_page=20" \
+              --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
+            [ -n "$run_id" ] && break
+            sleep 30
+          done
+          if [ -z "$run_id" ]; then
+            echo "No successful ci-cli run for ${sha}" >&2
+            exit 1
+          fi
+          gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
+            --jq '.artifacts[].name' | while read -r name; do
+              case "$name" in cli-colors-*) gh run download "${run_id}" --name "$name" --dir dist ;; esac
+            done
       - name: Download extension artifacts
         uses: actions/download-artifact@v8.0.2
         with:
