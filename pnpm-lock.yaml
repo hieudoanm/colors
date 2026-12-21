@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@vscode/vsce>minimatch': 11.0.19
+  '@vscode/vsce>minimatch': 11.0.20
   '@tailwindcss/typography>postcss-selector-parser': 7.2.1
 
 importers:
@@ -2805,6 +2805,10 @@ packages:
     resolution: {integrity: sha512-k74Kq8GIMPEh/ygepGxIYNv/AMT1lf98ckFRB9HnSAkGdEjyXih2Y+kb/jGLU8myZtadZa2ldDunKROH4rEn6Q==}
     engines: {node: 20 || >=22}
 
+  minimatch@11.0.20:
+    resolution: {integrity: sha512-X7fy4MvfXcAfczUoo+PJm3HGgJQW6AeDXTjrfTSj3CQe7kWrSP34FataWix0jI5+nyhWFoLtnP9nuyKWjpOqhw==}
+    engines: {node: 20 || >=22}
+
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
@@ -4836,7 +4840,7 @@ snapshots:
       jsonc-parser: 3.3.1
       marked: 18.3.0
       mime: 1.6.0
-      minimatch: 11.0.19
+      minimatch: 11.0.20
       parse5: 8.1.1
       proper-lockfile: 4.1.2
       read: 1.0.7
@@ -6152,6 +6156,11 @@ snapshots:
       brace-expansion: 5.1.0
 
   minimatch@11.0.19:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.9
+      brace-expansion: 5.1.0
+
+  minimatch@11.0.20:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.0
