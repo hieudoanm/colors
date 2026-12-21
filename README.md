@@ -1,6 +1,6 @@
 # colors
 
-[![CI](https://github.com/hieudoanm/colors/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/colors/actions/workflows/ci.yaml?branch=master) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/hieudoanm/colors/actions/workflows/ci-cli.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/colors/actions/workflows/ci-cli.yaml?branch=master) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Topics: `color`, `palette`, `design-tokens`, `rust`, `cli`
 

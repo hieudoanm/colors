@@ -50,8 +50,10 @@ runs lint-staged, `.husky/commit-msg` runs commitlint (Conventional Commits).
 
 ## CI
 
-`.github/workflows/ci.yaml`: `cli-quality` (fmt + clippy + test on ubuntu),
-`wasm-build`, `cli-build` (release matrix: macOS arm64/x86_64, Linux x86_64,
-Windows x86_64 → `cli-colors-*` artifacts), `release` (pushes to `master`
-recreate the `latest` GitHub release from `RELEASE.md`), and
-`landing-build`/`landing-deploy` (GitHub Pages, base path `/colors/`).
+`.github/workflows/ci-cli.yaml`: `cli-quality` (fmt + clippy + test on
+ubuntu) and `cli-build` (release matrix: macOS arm64/x86_64, Linux x86_64,
+Windows x86_64 → `cli-colors-*` artifacts). `.github/workflows/ci-landing.yaml`:
+`wasm-build` (colors-wasm → `pkg/` artifact) then `landing-build`
+(typecheck/lint/`next build` → Pages artifact) and `landing-deploy` on
+`master` (GitHub Pages, base path `/colors/`). `ci-release.yaml` recreates
+the `latest` GitHub release from `RELEASE.md`.

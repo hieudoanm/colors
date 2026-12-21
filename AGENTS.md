@@ -99,9 +99,9 @@ MIT):
 
 ## CI
 
-Jobs: `cli-quality` (fmt+clippy+test on ubuntu), `wasm-build`
-(`wasm32-unknown-unknown`), `cli-build` (matrix macos arm64/x86_64, ubuntu,
-windows; release build + `cli-colors-*` artifacts), `release` (pushes to
-`master` recreate the `latest` GitHub release from RELEASE.md),
-`landing-build`/`landing-deploy` (GitHub Pages from `packages/landing`,
-base path `/colors/`).
+Workflows: `ci-cli.yaml` (`cli-quality` fmt+clippy+test on ubuntu, `cli-build`
+matrix macos arm64/x86_64, ubuntu, windows; release build + `cli-colors-*`
+artifacts), `ci-landing.yaml` (`wasm-build` produces `crates/colors-wasm/pkg`
+→ `landing-build` needs it for typecheck/lint/`next build` → Pages artifact,
+`landing-deploy` on master), `ci-editors-extensions.yaml`, `ci-release.yaml`
+(dispatch recreates the `latest` GitHub release from RELEASE.md).
