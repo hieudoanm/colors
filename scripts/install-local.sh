@@ -11,6 +11,7 @@
 #   ./scripts/install-local.sh --vscode            # VS Code extension
 #   ./scripts/install-local.sh --zed               # Zed extension
 #   ./scripts/install-local.sh --jetbrains         # JetBrains plugin
+#   ./scripts/install-local.sh --desktop           # Colors Vision app/binary
 #   INSTALL_DIR=/usr/local/bin ./scripts/install-local.sh
 set -euo pipefail
 
@@ -20,6 +21,7 @@ cd "$REPO_ROOT"
 VSCODE_DIR="$REPO_ROOT/packages/extensions/editors/vscode"
 ZED_DIR="$REPO_ROOT/packages/extensions/editors/zed"
 JETBRAINS_DIR="$REPO_ROOT/packages/extensions/editors/jetbrains"
+DESKTOP_DIR="$REPO_ROOT/packages/apps/desktop/rune"
 
 BINARY="$REPO_ROOT/target/release/open-colors"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
@@ -29,7 +31,7 @@ die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'EOF'
-Usage: install-local.sh [--cli|--vscode|--zed|--jetbrains] [DEST]
+Usage: install-local.sh [--cli|--vscode|--zed|--jetbrains|--desktop] [DEST]
 
   --cli        Build the open-colors binary and install into INSTALL_DIR
                (default; INSTALL_DIR defaults to ~/.local/bin)
@@ -38,9 +40,13 @@ Usage: install-local.sh [--cli|--vscode|--zed|--jetbrains] [DEST]
   --zed        Build the Zed extension (wasm32-wasip2) and unpack the
                tarball into DEST/open-colors-zed (default ~/Downloads)
   --jetbrains  Build the JetBrains plugin zip (./gradlew buildPlugin)
+  --desktop    Build Colors Vision and install it: macOS gets
+               "Colors Vision.app" in /Applications (or ~/Applications);
+               Linux/Windows get the colors-vision binary in INSTALL_DIR
 
-DEST is the download directory for --vscode and --jetbrains
-(default ~/Downloads); ignored for --cli and --zed.
+DEST is the download directory for --vscode and --zed
+(default ~/Downloads); the install directory for --jetbrains;
+ignored for --cli and --desktop.
 EOF
   exit "${1:-0}"
 }
@@ -53,6 +59,7 @@ for arg in "$@"; do
     --vscode)     MODE=vscode ;;
     --zed)        MODE=zed ;;
     --jetbrains)  MODE=jetbrains ;;
+    --desktop)    MODE=desktop ;;
     -h|--help)    usage 0 ;;
     --*)          die "Unknown flag: $arg" ;;
     *)            [ -z "$DEST" ] && DEST="$arg" || die "Unexpected argument: $arg" ;;
@@ -151,6 +158,48 @@ Next steps (JetBrains):
 EOF
 }
 
+# --- Desktop app (Colors Vision) -------------------------------------------------
+install_desktop() {
+  command -v cargo >/dev/null 2>&1 || die "cargo not found; install the Rust toolchain from https://rustup.rs"
+  mkdir -p "$INSTALL_DIR"
+
+  if [ "$(uname -s)" = "Darwin" ]; then
+    log "Building Colors Vision (.app bundles for arm64 + x86_64)"
+    "$DESKTOP_DIR/scripts/package-app.sh"
+
+    local src="$DESKTOP_DIR/target/dist/Colors Vision.app"
+    [ -d "$src" ] || die "Expected $src after package-app.sh"
+
+    local dest="/Applications"
+    if [ ! -w "$dest" ]; then
+      dest="$HOME/Applications"
+      mkdir -p "$dest"
+    fi
+    rm -rf "$dest/Colors Vision.app"
+    cp -R "$src" "$dest/Colors Vision.app"
+    xattr -dr com.apple.quarantine "$dest/Colors Vision.app" 2>/dev/null || true
+    log "Installed $dest/Colors Vision.app"
+    cat <<EOF
+
+Next steps:
+  Launch it from Spotlight/Launchpad ("Colors Vision") or:
+    open "$dest/Colors Vision.app"
+  The first camera use triggers the macOS camera permission prompt.
+EOF
+    return
+  fi
+
+  # Linux / Windows: build the binary and install it next to the CLI.
+  log "Building Colors Vision (release binary)"
+  cargo build --release -p colors-vision
+  local bin="$REPO_ROOT/target/release/colors-vision"
+  local name="colors-vision"
+  if [ -f "$bin.exe" ]; then bin="$bin.exe"; name="colors-vision.exe"; fi
+  [ -f "$bin" ] || die "Expected $bin after cargo build"
+  install -m 0755 "$bin" "$INSTALL_DIR/$name"
+  log "Installed $INSTALL_DIR/$name"
+}
+
 # --- CLI ---------------------------------------------------------------------
 install_cli() {
 # --- Detect platform ---------------------------------------------------------
@@ -226,4 +275,5 @@ case "$MODE" in
   vscode)     install_vscode ;;
   zed)        install_zed ;;
   jetbrains)  install_jetbrains ;;
+  desktop)    install_desktop ;;
 esac

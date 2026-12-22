@@ -34,7 +34,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        include:
+          - os: macos-latest
+            asset: desktop-colors-vision-aarch64-apple-darwin
+            ext: ''
+          - os: windows-latest
+            asset: desktop-colors-vision-x86_64-pc-windows-msvc.exe
+            ext: .exe
+          - os: ubuntu-latest
+            asset: desktop-colors-vision-x86_64-unknown-linux-gnu
+            ext: ''
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -52,3 +61,50 @@ jobs:
         run: cargo test -p colors-vision
       - name: Build
         run: cargo build -p colors-vision --release
+      - name: Build x86_64 binary (macOS only)
+        if: matrix.os == 'macos-latest'
+        run: |
+          rustup target add x86_64-apple-darwin
+          cargo build -p colors-vision --release --target x86_64-apple-darwin
+      - name: Archive binaries
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "target/release/colors-vision${{ matrix.ext }}" "dist/${{ matrix.asset }}"
+          if [ "${{ matrix.os }}" = "macos-latest" ]; then
+            cp "target/x86_64-apple-darwin/release/colors-vision" \
+              "dist/desktop-colors-vision-x86_64-apple-darwin"
+          fi
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: desktop-colors-vision-${{ matrix.os }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  desktop-app:
+    name: Desktop App (macOS .app)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Build .app bundles (arm64 + x86_64)
+        run: packages/apps/desktop/rune/scripts/package-app.sh
+      - name: Package release zip
+        run: |
+          mkdir -p dist staging/arm64 staging/x86_64
+          cp -R "packages/apps/desktop/rune/target/dist/stage-arm64/Colors Vision.app" staging/arm64/
+          cp -R "packages/apps/desktop/rune/target/dist/stage-x86_64/Colors Vision.app" staging/x86_64/
+          cd staging && zip -qry "$GITHUB_WORKSPACE/dist/desktop-colors-vision-macos.zip" arm64 x86_64
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: desktop-colors-vision-macos
+          path: dist/desktop-colors-vision-macos.zip
+          if-no-files-found: error
+          retention-days: 7
