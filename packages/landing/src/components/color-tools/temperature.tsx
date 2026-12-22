@@ -1,6 +1,6 @@
 'use client';
 
-import { kelvin, temperature } from '@colors/wasm';
+import { kelvin, temperature } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 

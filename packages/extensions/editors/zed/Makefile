@@ -11,7 +11,7 @@ package: build
 	mkdir -p $(OUT)/pkg
 	cp -R extension.toml Cargo.toml src $(OUT)/pkg/
 	cp ../../../../Cargo.lock $(OUT)/pkg/Cargo.lock
-	tar -czf $(OUT)/extension-zed-colors.tar.gz -C $(OUT)/pkg .
+	tar -czf $(OUT)/extension-zed-open-colors.tar.gz -C $(OUT)/pkg .
 	rm -rf $(OUT)/pkg
 
 clean:

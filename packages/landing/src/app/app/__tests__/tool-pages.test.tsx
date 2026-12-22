@@ -20,7 +20,7 @@ import ThemePage from '../theme/page';
 import TintShadeTonePage from '../tint-shade-tone/page';
 import WheelPage from '../wheel/page';
 
-vi.mock('@colors/wasm', () => ({
+vi.mock('@open.colors/wasm', () => ({
   default: vi.fn(() => Promise.resolve()),
   init: vi.fn(() => Promise.resolve()),
 }));

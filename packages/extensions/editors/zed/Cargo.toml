@@ -1,10 +1,10 @@
 [package]
-name = "colors-zed"
+name = "open-colors-zed"
 version = "0.0.1"
 edition = "2021"
-description = "Zed extension: colour conversion via the colors CLI"
+description = "Zed extension: colour conversion via the open-colors CLI"
 license = "MIT"
-repository = "https://github.com/hieudoanm/colors"
+repository = "https://github.com/hieudoanm/open.colors"
 
 [lib]
 crate-type = ["cdylib"]

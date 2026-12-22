@@ -8,7 +8,7 @@ import { COLOR_TOOLS } from '@/components/color-tools';
 export const metadata: Metadata = {
   title: 'Apps',
   description:
-    'Seventeen colour tools — conversion, harmony, perception, scales, CSS export and Figma lookup — the same colors-core Rust engine as the CLI, running in your browser.',
+    'Seventeen colour tools — conversion, harmony, perception, scales, CSS export and Figma lookup — the same open-colors-core Rust engine as the CLI, running in your browser.',
   alternates: { canonical: '/app/' },
 };
 
@@ -22,8 +22,8 @@ const AppPage: FC = () => (
         Colour tools in the browser.
       </h1>
       <p className="text-base-content/60 mx-auto mt-3 max-w-2xl text-lg">
-        The same <code>colors-core</code> Rust engine that powers the CLI runs
-        here as WebAssembly. Nothing is uploaded.
+        The same <code>open-colors-core</code> Rust engine that powers the CLI
+        runs here as WebAssembly. Nothing is uploaded.
       </p>
     </div>
 
@@ -57,11 +57,11 @@ const AppPage: FC = () => (
       <p className="text-base-content/60 text-sm">
         Prefer the terminal? The{' '}
         <a
-          href="https://github.com/hieudoanm/colors"
+          href="https://github.com/hieudoanm/open.colors"
           target="_blank"
           rel="noreferrer"
           className="text-primary font-semibold">
-          colors CLI
+          open-colors CLI
         </a>{' '}
         ships the same conversions, palettes and Figma lookups as a single
         static binary.

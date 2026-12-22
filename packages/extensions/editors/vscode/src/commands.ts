@@ -27,12 +27,12 @@ const pickFormat = async (
 export const registerCommands = (context: vscode.ExtensionContext): void => {
   context.subscriptions.push(
     vscode.commands.registerCommand(
-      'colors.copyValue',
+      'open-colors.copyValue',
       async (text: string) => {
         await copy(text);
       }
     ),
-    vscode.commands.registerCommand('colors.convert', async () => {
+    vscode.commands.registerCommand('open-colors.convert', async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) return;
       const doc = editor.document;

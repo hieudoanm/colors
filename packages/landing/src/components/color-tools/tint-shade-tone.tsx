@@ -1,6 +1,6 @@
 'use client';
 
-import { tint_shade } from '@colors/wasm';
+import { tint_shade } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 

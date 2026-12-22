@@ -13,12 +13,12 @@ describe('Terminal', () => {
 
   it('marks prompt lines with data-prefix', () => {
     const { container } = render(
-      <Terminal lines={['$ colors convert #fff', 'output']} />
+      <Terminal lines={['$ open-colors convert #fff', 'output']} />
     );
     const pres = container.querySelectorAll('pre');
     expect(pres).toHaveLength(2);
     expect(pres[0]).toHaveAttribute('data-prefix', '$');
-    expect(pres[0].textContent).toContain('colors');
+    expect(pres[0].textContent).toContain('open-colors');
     expect(pres[1]).not.toHaveAttribute('data-prefix');
   });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { composite } from '@colors/wasm';
+import { composite } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 import { PiCheck, PiCopy } from 'react-icons/pi';

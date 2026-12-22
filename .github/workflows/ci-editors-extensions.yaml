@@ -44,8 +44,8 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
 
-      - name: Build colors-wasm (nodejs target)
-        working-directory: crates/colors-wasm
+      - name: Build open-colors-wasm (nodejs target)
+        working-directory: crates/open-colors-wasm
         run: make build-wasm-node
 
       - name: Install dependencies
@@ -56,7 +56,7 @@ jobs:
         run: pnpm package
 
       - name: Prefix artifact name
-        run: mv packages/extensions/editors/vscode/vsix/colors-vscode.vsix packages/extensions/editors/vscode/vsix/extension-vscode-colors.vsix
+        run: mv packages/extensions/editors/vscode/vsix/open-colors-vscode.vsix packages/extensions/editors/vscode/vsix/extension-vscode-colors.vsix
 
       - name: Upload extension artifact
         uses: actions/upload-artifact@v7.0.2
@@ -120,7 +120,7 @@ jobs:
       - name: Prefix artifact name
         run: |
           cd packages/extensions/editors/jetbrains/build/distributions
-          for f in *.zip; do mv "$f" "extension-jetbrains-colors.zip"; done
+          for f in *.zip; do mv "$f" "extension-jetbrains-open-colors.zip"; done
 
       - name: Upload extension artifact
         uses: actions/upload-artifact@v7.0.2

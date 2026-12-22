@@ -1,6 +1,6 @@
 'use client';
 
-import { convert } from '@colors/wasm';
+import { convert } from '@open.colors/wasm';
 import { useEffect, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { PiCheck, PiCopy } from 'react-icons/pi';

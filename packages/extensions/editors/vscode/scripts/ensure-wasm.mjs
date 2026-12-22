@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const wasmJs = path.join(here, '..', 'wasm', 'colors_wasm.js');
+const wasmJs = path.join(here, '..', 'wasm', 'open_colors_wasm.js');
 
 if (existsSync(wasmJs)) process.exit(0);
 
@@ -16,7 +16,7 @@ const makefile = path.join(
   '..',
   '..',
   'crates',
-  'colors-wasm',
+  'open-colors-wasm',
   'Makefile'
 );
 const crateDir = path.dirname(makefile);

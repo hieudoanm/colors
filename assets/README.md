@@ -1,6 +1,6 @@
 # assets
 
-Branding, demo media, and generated images for the `colors` repo.
+Branding, demo media, and generated images for the `open-colors` repo.
 Everything here is source material — the PNGs/GIFs are generated, never
 hand-edited.
 
@@ -51,7 +51,7 @@ and `demo/` automatically.
   artifacts.
 - `demo.svg` text must reflect **real CLI output** — subcommands
   (`convert`, `palette`, `figma hex`, `random`) and the `--version`
-  string match actual `colors` output.
+  string match actual `open-colors` output.
 - `demo.gif` is rendered from `demo.svg` outside this repo's scripts
   (SMIL animation → frames → ffmpeg); regenerate it when the SVG changes
   if your tooling supports it, otherwise update `terminal.svg`/`terminal.png`

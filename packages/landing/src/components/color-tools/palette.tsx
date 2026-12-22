@@ -1,6 +1,6 @@
 'use client';
 
-import { palette } from '@colors/wasm';
+import { palette } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 

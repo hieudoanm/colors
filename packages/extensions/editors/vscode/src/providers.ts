@@ -83,7 +83,7 @@ export class ColorsHoverProvider implements vscode.HoverProvider {
   ): vscode.Hover | undefined {
     if (
       !vscode.workspace
-        .getConfiguration('colors')
+        .getConfiguration('open-colors')
         .get<boolean>('hover.enabled', true)
     ) {
       return undefined;
@@ -104,7 +104,7 @@ export class ColorsHoverProvider implements vscode.HoverProvider {
     }
     md.appendMarkdown(
       `\nLuminance: \`${c.luminance.toFixed(4)}\` · ` +
-        `[Copy HEX](command:colors.copyValue?${encodeURIComponent(
+        `[Copy HEX](command:open-colors.copyValue?${encodeURIComponent(
           JSON.stringify([c.hex])
         )})`
     );

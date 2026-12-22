@@ -4,7 +4,7 @@ import {
   figma_closest,
   figma_palette,
   figma_palette_names,
-} from '@colors/wasm';
+} from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 import { PiFigmaLogo, PiPaintBrush } from 'react-icons/pi';

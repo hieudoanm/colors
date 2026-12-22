@@ -1,4 +1,4 @@
-# colors — Product Specification
+# open.colors — Product Specification
 
 Product strategy · Functional requirements · Architecture · Data model ·
 Delivery roadmap
@@ -54,20 +54,20 @@ See [`01-requirements.md`](01-requirements.md).
 
 ### Journey A — Convert a color
 
-1. `colors convert "#ff5733"` → all models + luminance.
+1. `open-open-colors convert "#ff5733"` → all models + luminance.
 
 ### Journey B — Generate a palette
 
-1. `colors palette "#6366f1" -s analogous -n 5` → harmonious palette.
+1. `open-open-colors palette "#6366f1" -s analogous -n 5` → harmonious palette.
 
 ## 6. Application surface
 
-| Surface            | Purpose                                    |
-| ------------------ | ------------------------------------------ |
-| `colors` CLI       | Static binary, all commands, `--json`      |
-| `colors-wasm`      | WASM build → `@colors/wasm` for the site   |
-| `packages/landing` | Next.js site + `/app/<slug>` browser tools |
-| Editor extensions  | VS Code, Zed, JetBrains                    |
+| Surface            | Purpose                                       |
+| ------------------ | --------------------------------------------- |
+| `open-colors` CLI  | Static binary, all commands, `--json`         |
+| `open-colors-wasm` | WASM build → `@open.colors/wasm` for the site |
+| `packages/landing` | Next.js site + `/app/<slug>` browser tools    |
+| Editor extensions  | VS Code, Zed, JetBrains                       |
 
 ## 7. Technical architecture
 

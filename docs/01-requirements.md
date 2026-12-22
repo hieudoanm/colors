@@ -11,7 +11,7 @@
 - **FR-5** `random [n] [--seed s]` — reproducible random colors.
 - **FR-6** `--json` machine-readable output and `--swatch` ANSI preview on
   every command.
-- **FR-7** WASM build exposes `colors-core` to the browser; landing
+- **FR-7** WASM build exposes `open-colors-core` to the browser; landing
   `/app/<slug>` tools call it client-side.
 - **FR-8** Editor extensions for VS Code, Zed, JetBrains.
 
@@ -21,5 +21,5 @@
 - **NFR-2** Prebuilt releases for macOS arm64/amd64 and Linux x86_64.
 - **NFR-3** `cargo test --workspace` green; 80% coverage gate on lines and
   functions for new/changed code.
-- **NFR-4** Rebuild `colors-wasm/pkg` before landing builds after touching
-  `colors-core`/`colors-wasm`.
+- **NFR-4** Rebuild `open-colors-wasm/pkg` before landing builds after touching
+  `open-colors-core`/`open-colors-wasm`.

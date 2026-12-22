@@ -1,9 +1,9 @@
 <idea-plugin>
-    <id>io.github.hieudoanm.colors.idea</id>
-    <name>colors</name>
+    <id>io.github.hieudoanm.open.colors.idea</id>
+    <name>open-colors</name>
     <vendor>hieudoanm</vendor>
     <description><![CDATA[
-        Convert colours and generate palettes with the colors CLI.
+        Convert colours and generate palettes with the open-colors CLI.
 
         Tools → Colors → Convert Colour picks up a colour literal under the
         caret (or asks for input) and converts it to HEX, RGB, HSL, HCL,
@@ -12,20 +12,20 @@
 
         Also available: Generate Palette and Random Colours.
 
-        Requires the `colors` CLI on PATH (configurable in
-        Settings → Tools → colors).
+        Requires the `open-colors` CLI on PATH (configurable in
+        Settings → Tools → open-colors).
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <applicationService
-            serviceImplementation="com.colors.idea.ColorsSettings"/>
+            serviceImplementation="com.open.colors.idea.ColorsSettings"/>
         <applicationConfigurable
             parentId="tools"
-            instance="com.colors.idea.ColorsSettingsConfigurable"
-            id="com.colors.idea.settings"
-            displayName="colors"/>
+            instance="com.open.colors.idea.ColorsSettingsConfigurable"
+            id="com.open.colors.idea.settings"
+            displayName="open-colors"/>
     </extensions>
 
     <actions>
@@ -33,15 +33,15 @@
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
             <action id="Colors.ConvertColour"
-                    class="com.colors.idea.actions.ConvertColourAction"
+                    class="com.open.colors.idea.actions.ConvertColourAction"
                     text="Convert Colour"
-                    description="Convert a colour literal to every space with the colors CLI"/>
+                    description="Convert a colour literal to every space with the open-colors CLI"/>
             <action id="Colors.GeneratePalette"
-                    class="com.colors.idea.actions.PaletteAction"
+                    class="com.open.colors.idea.actions.PaletteAction"
                     text="Generate Palette"
                     description="Generate a tonal palette around a base colour"/>
             <action id="Colors.RandomColours"
-                    class="com.colors.idea.actions.RandomColoursAction"
+                    class="com.open.colors.idea.actions.RandomColoursAction"
                     text="Random Colours"
                     description="Generate random colours"/>
         </group>

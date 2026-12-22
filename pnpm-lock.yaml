@@ -211,7 +211,7 @@ importers:
         specifier: 2.11.17
         version: 2.11.17
 
-  crates/colors-wasm: {}
+  crates/open-colors-wasm: {}
 
   packages/extensions/editors/vscode:
     devDependencies:
@@ -248,9 +248,9 @@ importers:
 
   packages/landing:
     dependencies:
-      '@colors/wasm':
+      '@open.colors/wasm':
         specifier: workspace:*
-        version: link:../../crates/colors-wasm
+        version: link:../../crates/open-colors-wasm
       '@tailwindcss/typography':
         specifier: 0.5.20
         version: 0.5.20(tailwindcss@4.3.5)

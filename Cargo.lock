@@ -141,36 +141,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
 
 [[package]]
-name = "colors-cli"
-version = "0.0.1"
-dependencies = [
- "clap",
- "colors-core",
- "serde_json",
-]
-
-[[package]]
-name = "colors-core"
-version = "0.0.1"
-
-[[package]]
-name = "colors-wasm"
-version = "0.0.1"
-dependencies = [
- "colors-core",
- "js-sys",
- "serde_json",
- "wasm-bindgen",
-]
-
-[[package]]
-name = "colors-zed"
-version = "0.0.1"
-dependencies = [
- "zed_extension_api",
-]
-
-[[package]]
 name = "crc32fast"
 version = "1.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -521,6 +491,36 @@ name = "once_cell_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+
+[[package]]
+name = "open-colors-cli"
+version = "0.0.1"
+dependencies = [
+ "clap",
+ "open-colors-core",
+ "serde_json",
+]
+
+[[package]]
+name = "open-colors-core"
+version = "0.0.1"
+
+[[package]]
+name = "open-colors-wasm"
+version = "0.0.1"
+dependencies = [
+ "js-sys",
+ "open-colors-core",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "open-colors-zed"
+version = "0.0.1"
+dependencies = [
+ "zed_extension_api",
+]
 
 [[package]]
 name = "percent-encoding"

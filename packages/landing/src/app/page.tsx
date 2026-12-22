@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-const GITHUB = 'https://github.com/hieudoanm/colors';
+const GITHUB = 'https://github.com/hieudoanm/open.colors';
 
 const FEATURES: Feature[] = [
   {
@@ -66,7 +66,7 @@ const FEATURES: Feature[] = [
 ];
 
 const HERO_LINES = [
-  '$ colors convert "#be185d"',
+  '$ open-colors convert "#be185d"',
   'Input    : #be185d',
   'HEX      : #BE185D',
   'RGB      : rgb(190, 24, 93)',
@@ -84,7 +84,7 @@ const DEMO_TERMINALS: {
   {
     caption: 'Convert anything',
     lines: [
-      '$ colors convert "hsl(210, 50%, 40%)"',
+      '$ open-colors convert "hsl(210, 50%, 40%)"',
       'Input    : hsl(210, 50%, 40%)',
       'HEX      : #336699',
       'RGB      : rgb(51, 102, 153)',
@@ -98,7 +98,7 @@ const DEMO_TERMINALS: {
   {
     caption: 'Tonal palette',
     lines: [
-      '$ colors palette "#be185d" -s analogous -n 5',
+      '$ open-colors palette "#be185d" -s analogous -n 5',
       'Palette (analogous) around #BE185D',
       '  #360732',
       '  #8C1263',
@@ -110,7 +110,7 @@ const DEMO_TERMINALS: {
   {
     caption: 'Figma lookup',
     lines: [
-      '$ colors figma hex "#be185d"',
+      '$ open-colors figma hex "#be185d"',
       'Closest match: #CC2454 Rose Garnet Meadow (distance: 20.52)',
       'Palette: Rose Garnet Meadow',
     ],
@@ -118,7 +118,7 @@ const DEMO_TERMINALS: {
   {
     caption: 'JSON output',
     lines: [
-      '$ colors convert "#be185d" --json',
+      '$ open-colors convert "#be185d" --json',
       '{',
       '  "cmyk": {',
       '    "c": 0.0,',
@@ -135,7 +135,7 @@ const DEMO_TERMINALS: {
   {
     caption: 'Random colours',
     lines: [
-      '$ colors random 3 --seed 7',
+      '$ open-colors random 3 --seed 7',
       '#6304E6  rgb(99, 4, 230)',
       '#95733F  rgb(149, 115, 63)',
       '#775322  rgb(119, 83, 34)',
@@ -144,7 +144,7 @@ const DEMO_TERMINALS: {
   {
     caption: 'Browse Figma palettes',
     lines: [
-      '$ colors figma palettes',
+      '$ open-colors figma palettes',
       'Palette: Amber Forest Twilight',
       '  #735817 Amber Forest Twilight',
       '  #FBAB04 Amber Forest Twilight 2',
@@ -155,9 +155,9 @@ const DEMO_TERMINALS: {
 ];
 
 const INSTALL_LINES = [
-  '$ cargo install --git https://github.com/hieudoanm/colors colors-cli',
-  '    Installed package `colors-cli v0.0.1`',
-  '$ colors convert "#be185d"',
+  '$ cargo install --git https://github.com/hieudoanm/open.colors open-colors-cli',
+  '    Installed package `open-colors-cli v0.0.1`',
+  '$ open-colors convert "#be185d"',
   'HEX      : #BE185D',
 ];
 
@@ -214,12 +214,12 @@ const HomePage: NextPage = () => (
           </code>
           . Prefer source? Clone and build:{' '}
           <code className="bg-base-300 rounded px-1.5 py-0.5 font-mono text-xs">
-            git clone https://github.com/hieudoanm/colors && cd colors && cargo
-            build --release
+            git clone https://github.com/hieudoanm/open.colors && cd open.colors
+            && cargo build --release
           </code>{' '}
           — the binary lands in{' '}
           <code className="bg-base-300 rounded px-1.5 py-0.5 font-mono text-xs">
-            target/release/colors
+            target/release/open-colors
           </code>
           . See the{' '}
           <a

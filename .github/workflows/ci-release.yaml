@@ -43,7 +43,7 @@ jobs:
           fi
           gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
             --jq '.artifacts[].name' | while read -r name; do
-              case "$name" in cli-colors-*) gh run download "${run_id}" --name "$name" --dir dist ;; esac
+              case "$name" in cli-open-colors-*) gh run download "${run_id}" --name "$name" --dir dist ;; esac
             done
       - name: Download editor extension artifacts (ci-editors-extensions)
         env:
@@ -76,6 +76,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create ${{ inputs.tag }} dist/* \
-            --title "colors (${{ inputs.tag }})" \
+            --title "open.colors (${{ inputs.tag }})" \
             --notes-file RELEASE.md \
             --latest

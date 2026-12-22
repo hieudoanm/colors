@@ -1,6 +1,6 @@
 {
-  "name": "colors-vscode",
-  "displayName": "Colors",
+  "name": "open-colors-vscode",
+  "displayName": "Open Colors",
   "icon": "icons/icon.png",
   "description": "Highlight, pick and convert colours \u2014 powered by the colors Rust engine compiled to WebAssembly.",
   "version": "0.0.1",
@@ -9,7 +9,7 @@
   "packageManager": "pnpm@12.30.1",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hieudoanm/colors",
+    "url": "https://github.com/hieudoanm/open.colors",
     "directory": "packages/extensions/editors/vscode"
   },
   "engines": {
@@ -25,14 +25,14 @@
   "main": "./out/extension.js",
   "contributes": {
     "configuration": {
-      "title": "Colors",
+      "title": "Open Colors",
       "properties": {
-        "colors.highlight.enabled": {
+        "open-colors.highlight.enabled": {
           "type": "boolean",
           "default": true,
           "description": "Highlight colour literals with their actual colour."
         },
-        "colors.hover.enabled": {
+        "open-colors.hover.enabled": {
           "type": "boolean",
           "default": true,
           "description": "Show colour space conversions on hover."
@@ -41,9 +41,9 @@
     },
     "commands": [
       {
-        "command": "colors.convert",
-        "title": "Colors: Convert Colour",
-        "category": "Colors"
+        "command": "open-colors.convert",
+        "title": "Open Colors: Convert Colour",
+        "category": "Open Colors"
       }
     ]
   },
@@ -58,7 +58,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "package": "node scripts/ensure-wasm.mjs && tsc -p . && node -e \"require('fs').mkdirSync('vsix',{recursive:true})\" && vsce package --out vsix/colors-vscode.vsix"
+    "package": "node scripts/ensure-wasm.mjs && tsc -p . && node -e \"require('fs').mkdirSync('vsix',{recursive:true})\" && vsce package --out vsix/open-colors-vscode.vsix"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

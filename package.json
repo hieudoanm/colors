@@ -1,8 +1,8 @@
 {
-  "name": "@colors/workspace",
+  "name": "@open.colors/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "colors - color conversion and palette generation",
+  "description": "open.colors - color conversion and palette generation",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",

@@ -1,6 +1,6 @@
 'use client';
 
-import { gradient } from '@colors/wasm';
+import { gradient } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 import { PiCheck, PiCopy, PiPlus, PiX } from 'react-icons/pi';

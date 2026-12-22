@@ -92,12 +92,12 @@ jobs:
           case "${{ matrix.os }}" in
             windows-*) ext=".exe" ;;
           esac
-          cp "target/${{ matrix.target }}/release/colors${ext}" "dist/cli-colors-${{ matrix.target }}${ext}"
-          chmod +x "dist/cli-colors-${{ matrix.target }}${ext}"
+          cp "target/${{ matrix.target }}/release/colors${ext}" "dist/cli-open-colors-${{ matrix.target }}${ext}"
+          chmod +x "dist/cli-open-colors-${{ matrix.target }}${ext}"
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: cli-colors-${{ matrix.os }}
-          path: dist/cli-colors-*
+          name: cli-open-colors-${{ matrix.os }}
+          path: dist/cli-open-colors-*
           if-no-files-found: error
           retention-days: 7

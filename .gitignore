@@ -11,7 +11,7 @@ dist/
 packages/landing/.next/
 packages/landing/out/
 .turbo/
-crates/colors-wasm/pkg/
+crates/open-colors-wasm/pkg/
 
 # tracers
 .tracers/cache/

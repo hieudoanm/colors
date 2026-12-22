@@ -1,6 +1,6 @@
 'use client';
 
-import { shades_tints } from '@colors/wasm';
+import { shades_tints } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 import { PiCheck, PiCopy } from 'react-icons/pi';

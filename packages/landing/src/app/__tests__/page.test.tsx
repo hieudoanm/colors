@@ -29,6 +29,6 @@ describe('Home', () => {
   it('shows real CLI commands in the install terminal', () => {
     const { container } = render(<Home />);
     expect(container.textContent).toContain('cargo install --git');
-    expect(container.textContent).toContain('colors convert');
+    expect(container.textContent).toContain('open-colors convert');
   });
 });

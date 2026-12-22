@@ -2,10 +2,10 @@
 //
 // Zed's extension API exposes no editor decoration or hover surface, so the
 // only user-invokable hook is the assistant slash command:
-// `/colors <args>` runs the `colors` CLI and returns its output.
+// `/open-open-colors <args>` runs the `open-colors` CLI and returns its output.
 //
 // The binary is taken from PATH when present (`Worktree::which`), otherwise
-// the matching `cli-colors-*` release asset is downloaded into the
+// the matching `cli-open-colors-*` release asset is downloaded into the
 // extension's working directory once.
 //
 // Argument handling: a leading subcommand (`convert`, `rgb`, `hsl`, `hcl`,
@@ -17,8 +17,8 @@ use std::sync::Mutex;
 use zed::process::Command;
 use zed_extension_api::{self as zed, DownloadedFileType};
 
-const RELEASE_BASE: &str = "https://github.com/hieudoanm/colors/releases/download/latest";
-const BINARY_NAME: &str = "colors";
+const RELEASE_BASE: &str = "https://github.com/hieudoanm/open.colors/releases/download/latest";
+const BINARY_NAME: &str = "open-colors";
 const SUBCOMMANDS: [&str; 9] = [
     "convert", "rgb", "hsl", "hcl", "oklch", "cmyk", "palette", "random", "figma",
 ];
@@ -41,10 +41,10 @@ impl zed::Extension for ColorsExtension {
         args: Vec<String>,
         worktree: Option<&zed::Worktree>,
     ) -> zed::Result<zed::SlashCommandOutput> {
-        if command.name != "colors" {
+        if command.name != "open-colors" {
             return Err(format!("unknown command: {}", command.name));
         }
-        let worktree = worktree.ok_or("no worktree for /colors")?;
+        let worktree = worktree.ok_or("no worktree for /open-colors")?;
         let bin = self.colors_binary(worktree)?;
         let joined = args.join(" ");
         let argv = build_argv(&joined);
@@ -52,11 +52,11 @@ impl zed::Extension for ColorsExtension {
         let output = run_colors(&bin, &argv)?;
         if output.status != Some(0) {
             let stderr = String::from_utf8_lossy(&output.stderr);
-            return Err(format!("colors failed: {}", stderr.trim()));
+            return Err(format!("open-colors failed: {}", stderr.trim()));
         }
         let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
         if text.is_empty() {
-            return Err("colors produced no output".into());
+            return Err("open-colors produced no output".into());
         }
         Ok(zed::SlashCommandOutput {
             text,
@@ -65,7 +65,7 @@ impl zed::Extension for ColorsExtension {
     }
 }
 
-/// `/colors #be185d` -> `convert #be185d`; `/colors palette ...` passes
+/// `/open-colors #be185d` -> `convert #be185d`; `/open-colors palette ...` passes
 /// through. Global flags (`--json`, `--swatch`) are left untouched.
 fn build_argv(args: &str) -> Vec<String> {
     let trimmed = args.trim();
@@ -101,7 +101,7 @@ fn run_colors(bin: &str, argv: &[String]) -> zed::Result<zed::process::Output> {
 
 impl ColorsExtension {
     fn colors_binary(&self, worktree: &zed::Worktree) -> zed::Result<String> {
-        if let Some(path) = worktree.which("colors") {
+        if let Some(path) = worktree.which("open-colors") {
             return Ok(path);
         }
 
@@ -113,18 +113,19 @@ impl ColorsExtension {
         let (os, arch) = zed::current_platform();
         let (asset, local_name) = match (os, arch) {
             (zed::Os::Mac, zed::Architecture::Aarch64) => {
-                ("cli-colors-aarch64-apple-darwin", BINARY_NAME)
+                ("cli-open-colors-aarch64-apple-darwin", BINARY_NAME)
             }
             (zed::Os::Mac, zed::Architecture::X8664) => {
-                ("cli-colors-x86_64-apple-darwin", BINARY_NAME)
+                ("cli-open-colors-x86_64-apple-darwin", BINARY_NAME)
             }
             (zed::Os::Linux, zed::Architecture::X8664) => {
-                ("cli-colors-x86_64-unknown-linux-gnu", BINARY_NAME)
+                ("cli-open-colors-x86_64-unknown-linux-gnu", BINARY_NAME)
             }
-            (zed::Os::Windows, zed::Architecture::X8664) => {
-                ("cli-colors-x86_64-pc-windows-msvc.exe", "colors.exe")
-            }
-            _ => return Err("no colors release binary for this platform".into()),
+            (zed::Os::Windows, zed::Architecture::X8664) => (
+                "cli-open-colors-x86_64-pc-windows-msvc.exe",
+                "open-colors.exe",
+            ),
+            _ => return Err("no open-colors release binary for this platform".into()),
         };
 
         let url = format!("{RELEASE_BASE}/{asset}");

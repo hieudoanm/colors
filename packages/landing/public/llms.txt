@@ -1,14 +1,14 @@
-# colors
+# open.colors
 
 > Convert between HEX, RGB, HSL, HCL, OKLCH and CMYK, generate tonal palettes, and browse Figma palettes — one small Rust binary.
 
-- Repository: https://github.com/hieudoanm/colors
-- Site: https://hieudoanm.github.io/colors/
+- Repository: https://github.com/hieudoanm/open.colors
+- Site: https://hieudoanm.github.io/open.colors/
 
 ## Commands
 
-- `colors convert <color>` — convert any notation to every colour space
-- `colors palette <color> [-s style] [-n steps]` — mono/analogous/triadic/complementary ramps
-- `colors figma hex|name|list|palettes` — Figma palette lookup and browsing
-- `colors random [count] [--seed N]` — random colours
+- `open-open-colors convert <color>` — convert any notation to every colour space
+- `open-open-colors palette <color> [-s style] [-n steps]` — mono/analogous/triadic/complementary ramps
+- `open-open-colors figma hex|name|list|palettes` — Figma palette lookup and browsing
+- `open-open-colors random [count] [--seed N]` — random colours
 - Global flags: `-j/--json`, `--swatch`

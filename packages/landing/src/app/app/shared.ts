@@ -1,4 +1,4 @@
-import init from '@colors/wasm';
+import init from '@open.colors/wasm';
 
 export interface RgbParts {
   r: number;
@@ -79,7 +79,7 @@ const linearChannel = (v: number): number => {
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
-/** WCAG relative luminance of an sRGB triple (matches colors-core). */
+/** WCAG relative luminance of an sRGB triple (matches open-colors-core). */
 export const luminanceOf = (rgb: RgbParts): number =>
   0.2126 * linearChannel(rgb.r) +
   0.7152 * linearChannel(rgb.g) +

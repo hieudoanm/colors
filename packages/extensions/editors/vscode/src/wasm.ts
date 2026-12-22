@@ -31,7 +31,7 @@ let cached: WasmApi | null = null;
 
 export const loadWasm = (): WasmApi => {
   if (cached === null) {
-    const wasmEntry = path.join(__dirname, '..', 'wasm', 'colors_wasm.js');
+    const wasmEntry = path.join(__dirname, '..', 'wasm', 'open_colors_wasm.js');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const raw = require(wasmEntry) as WasmRaw;
     cached = {

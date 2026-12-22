@@ -4,7 +4,7 @@ import { COLOR_TOOLS } from '@/components/color-tools';
 
 export const dynamic = 'force-static';
 
-const SITE_URL = 'https://hieudoanm.github.io/colors/';
+const SITE_URL = 'https://hieudoanm.github.io/open.colors/';
 
 const sitemap = (): MetadataRoute.Sitemap => [
   { url: `${SITE_URL}`, changeFrequency: 'weekly', priority: 1 },

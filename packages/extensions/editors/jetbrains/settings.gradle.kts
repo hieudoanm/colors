@@ -1,1 +1,1 @@
-rootProject.name = "colors-jetbrains"
+rootProject.name = "open-colors-jetbrains"

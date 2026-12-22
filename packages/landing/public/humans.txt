@@ -1,7 +1,7 @@
 /* TEAM */
-Project: colors — every colour space, one binary
-Site: https://hieudoanm.github.io/colors/
-Source: https://github.com/hieudoanm/colors
+Project: open.colors — every colour space, one binary
+Site: https://hieudoanm.github.io/open.colors/
+Source: https://github.com/hieudoanm/open.colors
 
 /* SITE */
 Last update: 2026/11/29

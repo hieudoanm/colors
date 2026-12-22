@@ -1,14 +1,14 @@
-# Contributing to colors
+# Contributing to open.colors
 
-Thanks for contributing to colors, a Rust CLI for color conversion and
+Thanks for contributing to open.colors, a Rust CLI for color conversion and
 palette generation: HEX/RGB/HSL/HCL/OKLCH/CMYK conversions, tonal palettes,
 and random color picking — all offline, in a single static binary.
 
 ## Repository layout
 
-- `crates/colors-core` — color math: parsing, conversions, palette
+- `crates/open-colors-core` — color math: parsing, conversions, palette
   generation (lib name `color`).
-- `crates/colors-cli` — CLI binary `colors`: clap args + orchestration.
+- `crates/open-colors-cli` — CLI binary `open-colors`: clap args + orchestration.
 - `packages/landing/` — Next.js static-export landing page (GitHub Pages).
 - `assets/` — branding SVGs/PNGs and demo media (see `assets/AGENTS.md`).
 - `scripts/` — install helpers.
@@ -16,8 +16,8 @@ and random color picking — all offline, in a single static binary.
 ## Setup
 
 ```bash
-git clone https://github.com/hieudoanm/colors.git
-cd colors
+git clone https://github.com/hieudoanm/open.colors.git
+cd open.colors
 cargo build --release
 ```
 
@@ -32,14 +32,14 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Frontend (landing): `pnpm install && pnpm --filter colors-landing lint`
+Frontend (landing): `pnpm install && pnpm --filter @open.colors/landing lint`
 
 ## Conventions
 
 - Keep crates lean; one responsibility each; errors are `Result<_, String>`.
 - Lib crates keep short lib names while package names carry the `colors-`
   prefix — preserve both.
-- Colour math lives in `colors-core` only; the CLI crate formats and
+- Colour math lives in `open-colors-core` only; the CLI crate formats and
   dispatches, it does not reimplement conversions.
 - Diagnostics/progress go to stderr; stdout carries only command output.
 - `--json` (`-j`) is a global flag on every command — thread it down to

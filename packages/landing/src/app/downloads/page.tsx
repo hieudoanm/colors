@@ -16,11 +16,11 @@ import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 export const metadata: Metadata = {
   title: 'Downloads',
   description:
-    'Download colors — every colour space, one binary — for macOS, Windows, and Linux.',
+    'Download open.colors — every colour space, one binary — for macOS, Windows, and Linux.',
   alternates: { canonical: '/downloads/' },
 };
 
-const GITHUB = 'https://github.com/hieudoanm/colors';
+const GITHUB = 'https://github.com/hieudoanm/open.colors';
 const RELEASES = `${GITHUB}/releases/latest/download`;
 const RELEASE_PAGE = `${GITHUB}/releases/latest`;
 const INSTALL_SH = `curl -fsSL ${GITHUB}/raw/master/scripts/install.sh`;
@@ -33,7 +33,7 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: 'Apple Silicon',
-        href: `${RELEASES}/cli-colors-aarch64-apple-darwin`,
+        href: `${RELEASES}/cli-open-colors-aarch64-apple-darwin`,
       },
     ],
   },
@@ -44,7 +44,7 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: 'Intel',
-        href: `${RELEASES}/cli-colors-x86_64-apple-darwin`,
+        href: `${RELEASES}/cli-open-colors-x86_64-apple-darwin`,
       },
     ],
   },
@@ -55,11 +55,11 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: 'x86_64',
-        href: `${RELEASES}/cli-colors-x86_64-unknown-linux-gnu`,
+        href: `${RELEASES}/cli-open-colors-x86_64-unknown-linux-gnu`,
       },
       {
         label: 'ARM64',
-        href: `${RELEASES}/cli-colors-aarch64-unknown-linux-gnu`,
+        href: `${RELEASES}/cli-open-colors-aarch64-unknown-linux-gnu`,
       },
     ],
   },
@@ -70,11 +70,11 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: '.exe',
-        href: `${RELEASES}/cli-colors-x86_64-pc-windows-msvc.exe`,
+        href: `${RELEASES}/cli-open-colors-x86_64-pc-windows-msvc.exe`,
       },
       {
         label: 'ARM64 (.exe)',
-        href: `${RELEASES}/cli-colors-aarch64-pc-windows-msvc.exe`,
+        href: `${RELEASES}/cli-open-colors-aarch64-pc-windows-msvc.exe`,
       },
     ],
   },
@@ -95,11 +95,11 @@ const EXTENSIONS: DownloadCell[] = [
   {
     name: 'Zed',
     icon: PiCommand,
-    desc: '/colors slash command — runs the colors CLI for you.',
+    desc: '/open-colors slash command — runs the open-colors CLI for you.',
     assets: [
       {
         label: 'Install (.tar.gz)',
-        href: `${RELEASES}/extension-zed-colors.tar.gz`,
+        href: `${RELEASES}/extension-zed-open-colors.tar.gz`,
       },
     ],
   },
@@ -110,7 +110,7 @@ const EXTENSIONS: DownloadCell[] = [
     assets: [
       {
         label: 'Install (.zip)',
-        href: `${RELEASES}/extension-jetbrains-colors.zip`,
+        href: `${RELEASES}/extension-jetbrains-open-colors.zip`,
       },
     ],
   },
@@ -118,7 +118,7 @@ const EXTENSIONS: DownloadCell[] = [
 
 const Downloads: FC = () => (
   <DownloadsTemplate
-    title="Download colors"
+    title="Download open.colors"
     tagline="Colour conversion, palettes and Figma lookups in a single static binary — fully offline."
     releaseUrl={RELEASE_PAGE}
     sections={[
@@ -133,8 +133,9 @@ const Downloads: FC = () => (
               VS Code: <code>code --install-extension</code> or Extensions →
               Install from VSIX. Zed: install the tarball via the extensions UI.
               JetBrains: Settings → Plugins → Install Plugin from Disk. The Zed
-              and JetBrains extensions shell out to the <code>colors</code> CLI
-              — install it first or they fetch a release binary automatically.
+              and JetBrains extensions shell out to the <code>open-colors</code>{' '}
+              CLI — install it first or they fetch a release binary
+              automatically.
             </p>
           </>
         ),

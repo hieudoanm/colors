@@ -1,6 +1,6 @@
 'use client';
 
-import { convert } from '@colors/wasm';
+import { convert } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC, MouseEvent } from 'react';
 

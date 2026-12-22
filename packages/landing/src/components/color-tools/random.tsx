@@ -1,6 +1,6 @@
 'use client';
 
-import { random, random_palette, random_color } from '@colors/wasm';
+import { random, random_palette, random_color } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 import { PiShuffle } from 'react-icons/pi';

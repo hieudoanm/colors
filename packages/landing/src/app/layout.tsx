@@ -5,14 +5,16 @@ import Footer from '@/components/molecules/Footer';
 import Navbar from '@/components/molecules/Navbar';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('colors-theme');if(!t){t='colors-light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('open-colors-theme');if(!t){t='open-colors-light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const inter = Inter({ subsets: ['latin'] });
 
-const GITHUB = 'https://github.com/hieudoanm/colors';
-const BASE = process.env.NODE_ENV === 'production' ? '/colors' : '';
+const GITHUB = 'https://github.com/hieudoanm/open.colors';
+const BASE = process.env.NODE_ENV === 'production' ? '/open.colors' : '';
 const LOGO =
-  process.env.NODE_ENV === 'production' ? '/colors/logo.svg' : '/favicon.svg';
+  process.env.NODE_ENV === 'production'
+    ? '/open.colors/logo.svg'
+    : '/favicon.svg';
 
 const NAV_LINKS = [
   { label: 'App', href: '/app/' },
@@ -23,10 +25,10 @@ const DESCRIPTION =
   'Convert colours between HEX, RGB, HSL, HCL, OKLCH and CMYK, generate tonal palettes, and browse Figma palettes — one small Rust binary.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hieudoanm.github.io/colors/'),
+  metadataBase: new URL('https://hieudoanm.github.io/open.colors/'),
   title: {
-    default: 'colors — every colour space, one binary',
-    template: '%s — colors',
+    default: 'open.colors — every colour space, one binary',
+    template: '%s — open.colors',
   },
   description: DESCRIPTION,
   keywords: [
@@ -41,14 +43,16 @@ export const metadata: Metadata = {
     'Rust',
     'CLI',
   ],
-  authors: [{ name: 'hieudoan', url: 'https://github.com/hieudoanm/colors' }],
+  authors: [
+    { name: 'hieudoan', url: 'https://github.com/hieudoanm/open.colors' },
+  ],
   category: 'software',
   openGraph: {
-    siteName: 'colors',
+    siteName: 'open.colors',
     type: 'website',
-    title: 'colors — every colour space, one binary',
+    title: 'open.colors — every colour space, one binary',
     description: DESCRIPTION,
-    url: 'https://hieudoanm.github.io/colors/',
+    url: 'https://hieudoanm.github.io/open.colors/',
     images: ['/og.png'],
   },
   twitter: { card: 'summary_large_image', images: ['/og.png'] },
@@ -65,17 +69,17 @@ const JSON_LD = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'colors',
-      url: 'https://hieudoanm.github.io/colors/',
+      name: 'open.colors',
+      url: 'https://hieudoanm.github.io/open.colors/',
       description: DESCRIPTION,
     },
     {
       '@type': 'SoftwareApplication',
-      name: 'colors',
+      name: 'open.colors',
       applicationCategory: 'DeveloperApplication',
       description: DESCRIPTION,
-      url: 'https://hieudoanm.github.io/colors/',
-      codeRepository: 'https://github.com/hieudoanm/colors',
+      url: 'https://hieudoanm.github.io/open.colors/',
+      codeRepository: 'https://github.com/hieudoanm/open.colors',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
   ],
@@ -88,7 +92,7 @@ interface RootLayoutProps {
 const RootLayout: FC<RootLayoutProps> = ({ children }) => (
   <html
     lang="en"
-    data-theme="colors-light"
+    data-theme="open-colors-light"
     suppressHydrationWarning
     className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}>
     <body className="bg-base-100 text-base-content m-0 leading-relaxed">
@@ -98,14 +102,14 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
       <Navbar
-        name="colors"
+        name="open.colors"
         logoSrc={LOGO}
         links={NAV_LINKS}
         githubUrl={GITHUB}
       />
       {children}
       <Footer
-        name="colors"
+        name="open.colors"
         tagline="every colour space, one binary"
         githubUrl={GITHUB}
       />

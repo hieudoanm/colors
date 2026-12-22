@@ -5,18 +5,18 @@
   <circle cx="56" cy="40" r="8" fill="#ff5f57"/>
   <circle cx="84" cy="40" r="8" fill="#febc2e"/>
   <circle cx="112" cy="40" r="8" fill="#28c840"/>
-  <text x="640" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace" font-size="17" fill="#8a8a8a">colors — zsh</text>
+  <text x="640" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace" font-size="17" fill="#8a8a8a">open-colors — zsh</text>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="0.80s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="126"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">colors --version</tspan></text>
+    <text x="44" y="126"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">open-colors --version</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="1.35s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="158" fill="#9ca3af">colors 0.0.1 (build 2026.11.29.16.32.16)</text>
+    <text x="44" y="158" fill="#9ca3af">open-colors 0.0.1 (build 2026.11.29.16.32.16)</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="1.90s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="190"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">colors convert "#be185d"</tspan></text>
+    <text x="44" y="190"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">open-colors convert "#be185d"</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="2.45s" dur="0.25s" fill="freeze"/>
@@ -32,7 +32,7 @@
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="4.10s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="318"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">colors palette "#be185d" -s analogous -n 5</tspan></text>
+    <text x="44" y="318"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">open-colors palette "#be185d" -s analogous -n 5</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="4.65s" dur="0.25s" fill="freeze"/>
@@ -56,7 +56,7 @@
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="7.40s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="510"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">colors figma hex "#be185d"</tspan></text>
+    <text x="44" y="510"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">open-colors figma hex "#be185d"</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="7.95s" dur="0.25s" fill="freeze"/>

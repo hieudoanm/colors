@@ -4,7 +4,7 @@ build:
 	cargo build --release
 	@echo ""
 	@echo "Binary sizes:"
-	@ls -lh target/release/colors | awk '{printf "  %s  %s\n", $$5, $$9}'
+	@ls -lh target/release/open-colors | awk '{printf "  %s  %s\n", $$5, $$9}'
 
 test:
 	cargo test --workspace

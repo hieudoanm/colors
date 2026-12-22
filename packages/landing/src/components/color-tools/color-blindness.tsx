@@ -1,6 +1,6 @@
 'use client';
 
-import { blindness } from '@colors/wasm';
+import { blindness } from '@open.colors/wasm';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
 

@@ -29,7 +29,7 @@ const wasmMocks = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock('@colors/wasm', () => ({
+vi.mock('@open.colors/wasm', () => ({
   default: wasmMocks.init,
   init: wasmMocks.init,
   convert: wasmMocks.convert,

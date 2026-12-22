@@ -21,7 +21,7 @@ export class ColorHighlighter {
         }
       }),
       vscode.workspace.onDidChangeConfiguration((e) => {
-        if (e.affectsConfiguration('colors.highlight')) this.refresh();
+        if (e.affectsConfiguration('open-colors.highlight')) this.refresh();
       })
     );
     this.refresh();
@@ -35,7 +35,7 @@ export class ColorHighlighter {
   refresh = (): void => {
     const editor = vscode.window.activeTextEditor;
     const enabled = vscode.workspace
-      .getConfiguration('colors')
+      .getConfiguration('open-colors')
       .get<boolean>('highlight.enabled', true);
     if (!editor || !enabled) {
       for (const visible of vscode.window.visibleTextEditors) {

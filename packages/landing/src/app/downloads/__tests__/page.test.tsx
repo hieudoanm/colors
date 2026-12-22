@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import Downloads from '../page';
 
-const RELEASES = 'https://github.com/hieudoanm/colors/releases/latest/download';
+const RELEASES =
+  'https://github.com/hieudoanm/open.colors/releases/latest/download';
 
 describe('Downloads', () => {
   it('exports downloads metadata', () => {
@@ -15,7 +16,7 @@ describe('Downloads', () => {
       screen.getByRole('link', { name: /latest release/i })
     ).toHaveAttribute(
       'href',
-      'https://github.com/hieudoanm/colors/releases/latest'
+      'https://github.com/hieudoanm/open.colors/releases/latest'
     );
   });
 
@@ -25,23 +26,25 @@ describe('Downloads', () => {
     const hrefs = screen
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain(`${RELEASES}/cli-colors-aarch64-apple-darwin`);
-    expect(hrefs).toContain(`${RELEASES}/cli-colors-x86_64-apple-darwin`);
-    expect(hrefs).toContain(`${RELEASES}/cli-colors-x86_64-unknown-linux-gnu`);
+    expect(hrefs).toContain(`${RELEASES}/cli-open-colors-aarch64-apple-darwin`);
+    expect(hrefs).toContain(`${RELEASES}/cli-open-colors-x86_64-apple-darwin`);
     expect(hrefs).toContain(
-      `${RELEASES}/cli-colors-x86_64-pc-windows-msvc.exe`
+      `${RELEASES}/cli-open-colors-x86_64-unknown-linux-gnu`
+    );
+    expect(hrefs).toContain(
+      `${RELEASES}/cli-open-colors-x86_64-pc-windows-msvc.exe`
     );
   });
 
   it('renders the editor extensions with install assets', () => {
     render(<Downloads />);
-    expect(screen.getByText('Editor extensions')).toBeInTheDocument();
+    expect(screen.getByText('Editors Extensions')).toBeInTheDocument();
     const hrefs = screen
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'));
     expect(hrefs).toContain(`${RELEASES}/extension-vscode-colors.vsix`);
-    expect(hrefs).toContain(`${RELEASES}/extension-zed-colors.tar.gz`);
-    expect(hrefs).toContain(`${RELEASES}/extension-jetbrains-colors.zip`);
+    expect(hrefs).toContain(`${RELEASES}/extension-zed-open-colors.tar.gz`);
+    expect(hrefs).toContain(`${RELEASES}/extension-jetbrains-open-colors.zip`);
   });
 
   it('renders the install script', () => {

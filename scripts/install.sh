@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="hieudoanm/colors"
+REPO="hieudoanm/open.colors"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 
-echo "Installing colors..."
+echo "Installing open-colors..."
 
 # Try to download prebuilt binary if available
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
@@ -20,9 +20,9 @@ case "$OS" in
   *)      TRIPLE="${ARCH}-pc-windows-msvc" ;;
 esac
 
-BINARY_URL="https://github.com/${REPO}/releases/latest/download/cli-colors-${TRIPLE}"
+BINARY_URL="https://github.com/${REPO}/releases/latest/download/cli-open-colors-${TRIPLE}"
 [[ "$OS" != "linux" && "$OS" != "darwin" ]] && BINARY_URL="${BINARY_URL}.exe"
-TMP_BIN="$(mktemp -t colors.XXXXXX)"
+TMP_BIN="$(mktemp -t open-colors.XXXXXX)"
 trap 'rm -f "$TMP_BIN"' EXIT
 
 if command -v curl >/dev/null 2>&1; then
@@ -30,10 +30,10 @@ if command -v curl >/dev/null 2>&1; then
       && [ -s "$TMP_BIN" ]; then
     chmod +x "$TMP_BIN"
     mkdir -p "$INSTALL_DIR"
-    install -m 0755 "$TMP_BIN" "$INSTALL_DIR/colors" 2>/dev/null \
-      || mv "$TMP_BIN" "$INSTALL_DIR/colors"
-    echo "colors installed to $INSTALL_DIR/colors"
-    "$INSTALL_DIR/colors" --version || true
+    install -m 0755 "$TMP_BIN" "$INSTALL_DIR/open-colors" 2>/dev/null \
+      || mv "$TMP_BIN" "$INSTALL_DIR/open-colors"
+    echo "open-colors installed to $INSTALL_DIR/open-colors"
+    "$INSTALL_DIR/open-colors" --version || true
     exit 0
   fi
 fi
@@ -47,10 +47,10 @@ fi
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR" "$TMP_BIN"' EXIT
 cd "$TMP_DIR"
-git clone --depth 1 "https://github.com/${REPO}.git" colors
-cd colors
+git clone --depth 1 "https://github.com/${REPO}.git" open.colors
+cd open.colors
 cargo build --release
 mkdir -p "$INSTALL_DIR"
-install -m 0755 target/release/colors "$INSTALL_DIR/colors"
-echo "colors installed to $INSTALL_DIR/colors"
-"$INSTALL_DIR/colors" --version || true
+install -m 0755 target/release/open-colors "$INSTALL_DIR/open-colors"
+echo "open-colors installed to $INSTALL_DIR/open-colors"
+"$INSTALL_DIR/open-colors" --version || true

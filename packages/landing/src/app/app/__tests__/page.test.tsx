@@ -15,11 +15,11 @@ describe('Apps hub', () => {
     }
   });
 
-  it('links to the colors CLI on GitHub', () => {
+  it('links to the open-colors CLI on GitHub', () => {
     render(<AppsHub />);
     expect(screen.getByRole('link', { name: /colors cli/i })).toHaveAttribute(
       'href',
-      'https://github.com/hieudoanm/colors'
+      'https://github.com/hieudoanm/open.colors'
     );
   });
 });

@@ -1,7 +1,7 @@
-# colors — JetBrains plugin
+# open.colors — JetBrains plugin
 
 Colour conversion and palette generation inside JetBrains IDEs (IntelliJ
-IDEA, PyCharm, GoLand, …) powered by the shared `colors` CLI.
+IDEA, PyCharm, GoLand, …) powered by the shared `open-colors` CLI.
 
 ## Features
 
@@ -19,17 +19,17 @@ Convert Colour`. Picks up a colour literal under the caret (`#hex`,
 ## Requirements
 
 - JetBrains IDE 2024.3 or newer.
-- The `colors` CLI on `PATH`, or a custom path in
-  **Settings → Tools → colors**.
+- The `open-colors` CLI on `PATH`, or a custom path in
+  **Settings → Tools → open-colors**.
 
 The plugin shells out to the CLI — the same approach as the Zed extension —
-so it supports every notation `colors-core` parses.
+so it supports every notation `open-colors-core` parses.
 
 ## Build & run
 
 ```bash
 ./gradlew runIde        # sandbox IDE with the plugin installed
-./gradlew buildPlugin   # → build/distributions/colors-jetbrains-0.0.1.zip
+./gradlew buildPlugin   # → build/distributions/open-colors-jetbrains-0.0.1.zip
 ./gradlew test koverVerify
 ```
 
