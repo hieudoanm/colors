@@ -3,6 +3,7 @@
 
 pub mod camera;
 pub mod sample;
+pub mod sensor;
 pub mod state;
 pub mod theme;
 pub mod view;

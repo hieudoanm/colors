@@ -1,10 +1,13 @@
 //! Integration tests for the Rune view tree and theme helpers: every branch
 //! of `view()` must build an `El` without a running app.
 
+use std::sync::mpsc;
+
 use color::{Color as Sampled, Rgb};
+use colors_vision::sensor::{Phase, SensorMsg, SensorRun};
 use colors_vision::state::{CameraStatus, State};
 use colors_vision::{theme, view};
-use rune::{Color, Pixels};
+use rune::{Color, Pixels, Tx};
 use rune_kit::Kit;
 
 fn kit(dark: bool) -> Kit {
@@ -101,5 +104,33 @@ fn view_renders_without_preview_size() {
     // preview_size still [0,0] → placeholder branch even with a frame present.
     let mut s = state_with_color();
     s.frame = frame(32, 32);
+    let _ = view::view(&s, &kit(true));
+}
+
+#[test]
+fn view_renders_dismissed_error() {
+    let mut s = State::without_camera();
+    s.status = CameraStatus::Failed("denied".to_string());
+    s.error_dismissed = true;
+    for dark in [true, false] {
+        let _ = view::view(&s, &kit(dark));
+    }
+}
+
+#[test]
+fn view_renders_sensor_progress_and_error() {
+    let mut s = State::without_camera();
+    s.status = CameraStatus::Failed("no device".to_string());
+    // A running measurement shows its phase in the status line.
+    let (tx, rx) = mpsc::channel();
+    tx.send(SensorMsg::Phase(Phase::Colour)).unwrap();
+    s.inject_sensor(SensorRun::from_events(rx));
+    let _ = s.poll(&mut Tx::default());
+    let _ = view::view(&s, &kit(true));
+    // A finished failure shows the sensor error text.
+    let (tx, rx) = mpsc::channel();
+    tx.send(SensorMsg::Done(Err("no als".to_string()))).unwrap();
+    s.inject_sensor(SensorRun::from_events(rx));
+    let _ = s.poll(&mut Tx::default());
     let _ = view::view(&s, &kit(true));
 }

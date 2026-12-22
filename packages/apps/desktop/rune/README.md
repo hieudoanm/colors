@@ -19,11 +19,18 @@ Linear-inspired dark theme.
 - Freeze switch to hold a reading while you reposition the object
 - Sample-window slider (1–25% of the frame's smaller dimension)
 - `--no-camera` flag to run the UI without a camera (for testing)
+- Camera failure opens a modal with the full error — copyable in one click —
+  plus a **Use light sensor** fallback on macOS (True Tone Macs): the screen
+  flashes and the ambient light sensor reads the object's colour, no camera
+  needed. **Calibrate white** measures a white object first and stores it as
+  the per-device reference (NSUserDefaults), keeping colours accurate on
+  screens dimmer than nocamera's HDR flash
 
 ## Requirements
 
 - Rust stable (workspace toolchain)
-- A webcam; on macOS the app needs camera permission (granted on first launch)
+- A webcam; on macOS the app needs camera permission (granted on first launch).
+  The light-sensor fallback needs a True Tone MacBook (MBP 2018+, Air 2019+)
 
 ## Usage
 
@@ -51,6 +58,8 @@ Aim the centre reticle at the object, then copy whichever format you need.
 - `src/main.rs` — `AppSpec`/`App` wiring and the `poll` hook
 - `src/state.rs` — `State`: shared `Pixels`, capture status, sampling config
 - `src/camera.rs` — `nokhwa` capture thread → `Pixels::set` + status channel
+- `src/sensor.rs` — macOS ambient-light-sensor fallback (IOKit HID + screen
+  flash); pure colour math in `sensor::math`
 - `src/sample.rs` — pure RGBA pixel-averaging + colour sampling (unit-tested)
 - `src/view.rs` — preview/reticle/readouts/sampling controls
 - `src/theme.rs` — Linear palette through `rune-kit` (`#5e6ad2` accent,

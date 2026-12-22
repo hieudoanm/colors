@@ -30,7 +30,20 @@ cargo llvm-cov -p colors-vision --all-targets   # line coverage ≥ 80%
   the window itself); status goes over a `std::sync::mpsc` channel drained in
   `State::poll`. Do not reintroduce per-frame frame copies or unbounded queues.
 - `nokhwa` uses the `camera-sync-impl` feature so `Camera` is `Send` for the
-  capture thread — do not remove the feature.
+  capture thread — do not remove the feature. `camera.rs` probes camera
+  indices 0–3 and three `RequestedFormatType`s (exact 1280×720, exact
+  640×480, then `AbsoluteHighestResolution`) and rejects pixel formats
+  `decode_image::<RgbAFormat>` can't handle, with a decode-failure watchdog.
+- `src/sensor.rs` is the macOS ambient-light-sensor fallback (the
+  os6/nocamera technique): IOKit HID FFI reads CIE XYZ, a private
+  `DisplayServices` brightness boost + borderless screen-saver-level
+  `NSWindow` (objc2-app-kit) flashes the built-in display white→black→white.
+  `build.rs` adds `/System/Library/PrivateFrameworks` to the link search —
+  do not remove it. All platform code is `cfg(target_os = "macos")`; the pure
+  colour math lives in `sensor::math` so it stays unit-testable.
+- Camera failure surfaces as a `Dialog::alert` modal in `view.rs` with a
+  `CopyButton` error report and a "Use light sensor" action; dismissal is
+  tracked by `State::error_dismissed` and resets when status leaves `Failed`.
 - The reticle mirrors `SurfaceFit::Fit` letterboxing math from the laid-out
   preview rect (`El::on_layout` → `State::preview_size`); keep the two in sync
   if the fit mode changes.
@@ -54,5 +67,7 @@ cargo llvm-cov -p colors-vision --all-targets   # line coverage ≥ 80%
 --all-targets -- -D warnings`, `cargo fmt --all -- --check`,
 `cargo llvm-cov -p colors-vision --all-targets` (≥80% lines), and
 `cargo build -p colors-vision` must pass. `tests/` holds the integration
-suite; `src/camera.rs`'s `run` loop is the only hardware-bound code left
-uncovered — do not unit-test it against a real device.
+suite; `src/camera.rs`'s capture loop, `src/sensor.rs`'s macOS FFI, and
+`src/main.rs` are the hardware/entry-bound code left uncovered — the root
+`Makefile` coverage target ignores those three files for llvm-cov. Do not
+unit-test them against real devices.

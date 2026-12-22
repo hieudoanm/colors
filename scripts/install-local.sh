@@ -175,16 +175,25 @@ install_desktop() {
       dest="$HOME/Applications"
       mkdir -p "$dest"
     fi
+
+    # Quit a running instance so the old bundle can be replaced cleanly.
+    osascript -e 'tell application "Colors Vision" to quit' >/dev/null 2>&1 || true
+    for _ in $(seq 1 20); do
+      pgrep -f "Colors Vision.app/Contents/MacOS" >/dev/null || break
+      sleep 0.25
+    done
+    pkill -f "Colors Vision.app/Contents/MacOS" 2>/dev/null || true
+
     rm -rf "$dest/Colors Vision.app"
     cp -R "$src" "$dest/Colors Vision.app"
     xattr -dr com.apple.quarantine "$dest/Colors Vision.app" 2>/dev/null || true
     log "Installed $dest/Colors Vision.app"
+    open "$dest/Colors Vision.app"
     cat <<EOF
 
 Next steps:
-  Launch it from Spotlight/Launchpad ("Colors Vision") or:
-    open "$dest/Colors Vision.app"
-  The first camera use triggers the macOS camera permission prompt.
+  Colors Vision is launching. The first camera use triggers the macOS camera
+  permission prompt.
 EOF
     return
   fi

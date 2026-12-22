@@ -5,6 +5,7 @@ use std::sync::mpsc;
 use std::thread;
 
 use colors_vision::camera::{CameraHandle, UiEvent};
+use colors_vision::sensor::{self, math, Phase, Reading, SensorMsg, SensorRun, Xyz};
 use colors_vision::state::{CameraStatus, State};
 use rune::{Pixels, Tx};
 
@@ -148,4 +149,144 @@ fn starting_status_requests_slow_ticks() {
     assert!(matches!(s.status, CameraStatus::Starting));
     let _ = s.poll(&mut Tx::default());
     assert!(matches!(s.status, CameraStatus::Starting));
+}
+
+fn sensor_run_with(messages: Vec<SensorMsg>) -> SensorRun {
+    let (tx, rx) = mpsc::channel();
+    for msg in messages {
+        tx.send(msg).unwrap();
+    }
+    SensorRun::from_events(rx)
+}
+
+/// Serialises tests that read/write the persisted white reference — on
+/// macOS `reference_white()`/`set_reference_white()` hit real NSUserDefaults,
+/// so parallel tests would race on the shared value.
+static SENSOR_REF_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Pins the white reference to the shipped value for a deterministic gate.
+fn pin_reference() {
+    sensor::set_reference_white(math::REF_WHITE);
+}
+
+/// A scan reading whose delta is `d` (lit = delta, dark = 0).
+fn reading(d: Xyz) -> Reading {
+    Reading {
+        lit: d,
+        dark: Xyz::ZERO,
+        delta: d,
+    }
+}
+
+#[test]
+fn sensor_run_tracks_phase_while_measuring() {
+    let mut s = State::without_camera();
+    s.inject_sensor(sensor_run_with(vec![
+        SensorMsg::Phase(Phase::Light),
+        SensorMsg::Phase(Phase::Room),
+    ]));
+    assert!(s.sensor_active());
+    assert!(s.poll(&mut Tx::default()));
+    assert_eq!(s.sensor_phase(), Some(Phase::Room));
+    assert!(s.sensor_active());
+    assert!(s.sensor_error.is_none());
+}
+
+#[test]
+fn sensor_success_sets_the_colour() {
+    let _guard = SENSOR_REF_LOCK.lock().unwrap();
+    pin_reference();
+    let mut s = State::without_camera();
+    let d = math::REF_WHITE;
+    s.inject_sensor(sensor_run_with(vec![SensorMsg::Done(Ok(reading(d)))]));
+    assert!(s.poll(&mut Tx::default()));
+    assert!(!s.sensor_active());
+    assert_eq!(s.color, Some(math::to_color(d, sensor::reference_white())));
+    assert!(s.sensor_error.is_none());
+}
+
+#[test]
+fn sensor_weak_signal_reports_nothing_came_back() {
+    let _guard = SENSOR_REF_LOCK.lock().unwrap();
+    pin_reference();
+    let mut s = State::without_camera();
+    s.inject_sensor(sensor_run_with(vec![SensorMsg::Done(Ok(reading(
+        Xyz::ZERO,
+    )))]));
+    assert!(s.poll(&mut Tx::default()));
+    assert!(!s.sensor_active());
+    assert!(s.color.is_none());
+    assert_eq!(
+        s.sensor_error
+            .as_deref()
+            .map(|e| e.contains("nothing came back")),
+        Some(true)
+    );
+}
+
+#[test]
+fn sensor_calibration_saves_reference_without_a_colour() {
+    let _guard = SENSOR_REF_LOCK.lock().unwrap();
+    pin_reference();
+    let mut s = State::without_camera();
+    let d = Xyz {
+        x: 12.0,
+        y: 34.0,
+        z: 56.0,
+    };
+    s.inject_sensor(sensor_run_with(vec![SensorMsg::Done(Ok(reading(d)))]));
+    // calibrate_white after inject reuses the scripted run — no hardware.
+    s.calibrate_white();
+    assert!(s.poll(&mut Tx::default()));
+    assert!(!s.sensor_active());
+    assert!(!s.calibrating_white);
+    assert!(s.color.is_none());
+    assert!(s.sensor_notice.is_some());
+    // Reference persistence is macOS-only (NSUserDefaults); elsewhere it is
+    // always the shipped value.
+    if cfg!(target_os = "macos") {
+        assert_eq!(sensor::reference_white(), d);
+    }
+    // Restore the shipped value so the test doesn't leak state forward.
+    pin_reference();
+}
+
+#[test]
+fn sensor_failure_surfaces_the_reason() {
+    let mut s = State::without_camera();
+    s.inject_sensor(sensor_run_with(vec![SensorMsg::Done(Err(
+        "no ambient light sensor".to_string(),
+    ))]));
+    assert!(s.poll(&mut Tx::default()));
+    assert!(!s.sensor_active());
+    assert_eq!(s.sensor_error.as_deref(), Some("no ambient light sensor"));
+    assert!(s.color.is_none());
+}
+
+#[test]
+fn sensor_error_clears_on_next_success() {
+    let _guard = SENSOR_REF_LOCK.lock().unwrap();
+    pin_reference();
+    let mut s = State::without_camera();
+    s.sensor_error = Some("old".to_string());
+    s.inject_sensor(sensor_run_with(vec![SensorMsg::Done(Ok(reading(
+        math::REF_WHITE,
+    )))]));
+    s.poll(&mut Tx::default());
+    assert!(s.sensor_error.is_none());
+}
+
+#[test]
+fn error_dismissal_resets_when_status_leaves_failed() {
+    let mut s = State::with_camera(handle_with(vec![
+        UiEvent::Failed("no device".to_string()),
+        UiEvent::Ready {
+            width: 640,
+            height: 480,
+        },
+    ]));
+    s.error_dismissed = true;
+    s.poll(&mut Tx::default());
+    assert!(!s.error_dismissed);
+    assert!(matches!(s.status, CameraStatus::Live { .. }));
 }

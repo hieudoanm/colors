@@ -15,6 +15,8 @@ fn view_fn(s: &State, cx: &mut Cx<State>) -> El {
 fn main() {
     let spec = AppSpec {
         poll: Some(poll),
+        // Two-column layout needs ~700pt; below that the readouts clip.
+        min_size: Some((720.0, 480.0)),
         ..AppSpec::without_init(
             "Colors Vision — camera colour meter",
             (1100.0, 700.0),

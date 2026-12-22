@@ -2,9 +2,10 @@
 //! colour readouts and sampling controls on the right.
 
 use color::Color as SampledColor;
-use rune::{canvas, col, el, row, text, Color, El, Shape, SurfaceFit};
-use rune_kit::{ControlSize, CopyButton, Kit, Slider, Switch};
+use rune::{canvas, col, el, row, text, Color, El, ScrollSpec, Shape, SurfaceFit};
+use rune_kit::{Button, ButtonVariant, ControlSize, CopyButton, Dialog, Kit, Slider, Switch};
 
+use crate::sensor::{self, Phase as SensorPhase};
 use crate::state::{CameraStatus, State};
 use crate::theme;
 
@@ -149,20 +150,102 @@ fn preview(s: &State, k: &Kit) -> El {
     )
 }
 
+fn sensor_label(phase: SensorPhase, calibrating: bool) -> &'static str {
+    match (phase, calibrating) {
+        (_, true) if phase != SensorPhase::Done => "light sensor · hold something white…",
+        (SensorPhase::Light, _) => "light sensor · illuminating…",
+        (SensorPhase::Room, _) => "light sensor · reading room light…",
+        (SensorPhase::Colour, _) => "light sensor · reading colour…",
+        (SensorPhase::Done, _) => "light sensor",
+    }
+}
+
+/// Ink colour that stays readable on top of a colour preview — near-black on
+/// light swatches, white on dark ones.
+fn preview_ink(c: &SampledColor) -> Color {
+    let lum = (0.2126 * c.rgb.r as f32 + 0.7152 * c.rgb.g as f32 + 0.0722 * c.rgb.b as f32) / 255.0;
+    if lum > 0.45 {
+        MARK_INK
+    } else {
+        Color::WHITE
+    }
+}
+
 fn status_line(s: &State, k: &Kit) -> El {
-    let (label, color) = match &s.status {
-        CameraStatus::Starting => ("camera starting…".to_string(), k.c.text_muted),
-        CameraStatus::Live { width, height } => {
-            (format!("camera live · {width}×{height}"), theme::success())
+    let (label, color) = if let Some(phase) = s.sensor_phase() {
+        (
+            sensor_label(phase, s.calibrating_white).to_string(),
+            theme::accent(),
+        )
+    } else {
+        match &s.status {
+            CameraStatus::Starting => ("camera starting…".to_string(), k.c.text_muted),
+            CameraStatus::Live { width, height } => {
+                (format!("camera live · {width}×{height}"), theme::success())
+            }
+            CameraStatus::Failed(_) => ("camera unavailable".to_string(), theme::danger()),
+            CameraStatus::Disabled => ("camera disabled".to_string(), k.c.text_faint),
         }
-        CameraStatus::Failed(reason) => (format!("camera unavailable: {reason}"), theme::danger()),
-        CameraStatus::Disabled => ("camera disabled".to_string(), k.c.text_faint),
     };
     let mut bar = row()
         .w_full()
         .items_center()
         .gap(10.0)
         .child(text(label).font(k.ty.caption()).color(color));
+    if let Some(err) = &s.sensor_error {
+        bar = bar
+            .child(
+                text(format!("sensor: {err}"))
+                    .font(k.ty.caption())
+                    .color(theme::warning())
+                    .truncate(),
+            )
+            .child(
+                CopyButton::lazy(|s: &mut State| s.sensor_error.clone())
+                    .bind(&s.copies.sensor_error, |st: &mut State| {
+                        &mut st.copies.sensor_error
+                    })
+                    .control_size(ControlSize::Small)
+                    .help("Copy sensor error")
+                    .build(k)
+                    .key("copy-sensor-error"),
+            );
+    } else if let Some(detail) = &s.sensor_detail {
+        bar = bar
+            .child(
+                text(format!("sensor: {detail}"))
+                    .font(k.ty.caption())
+                    .color(k.c.text_muted)
+                    .truncate(),
+            )
+            .child(
+                CopyButton::lazy(|s: &mut State| s.sensor_detail.clone())
+                    .bind(&s.copies.sensor_detail, |st: &mut State| {
+                        &mut st.copies.sensor_detail
+                    })
+                    .control_size(ControlSize::Small)
+                    .help("Copy sensor readings")
+                    .build(k)
+                    .key("copy-sensor-detail"),
+            );
+    } else if let Some(notice) = &s.sensor_notice {
+        bar = bar.child(
+            text(format!("sensor: {notice}"))
+                .font(k.ty.caption())
+                .color(theme::success())
+                .truncate(),
+        );
+    }
+    if matches!(s.status, CameraStatus::Failed(_)) && sensor::supported() && !s.sensor_active() {
+        bar = bar.child(
+            Button::new("Use light sensor")
+                .variant(ButtonVariant::Ghost)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut State| s.start_sensor())
+                .build(k)
+                .key("sensor-retry"),
+        );
+    }
     if let Some(c) = s.color {
         let (l, _, _) = c.to_oklab();
         bar = bar.child(
@@ -178,8 +261,9 @@ fn status_line(s: &State, k: &Kit) -> El {
     )
 }
 
-fn copy_button(get: fn(SampledColor) -> String, key: &'static str, k: &Kit) -> El {
+fn copy_button(s: &State, get: fn(SampledColor) -> String, key: &'static str, k: &Kit) -> El {
     CopyButton::lazy(move |s: &mut State| s.color.map(get))
+        .bind(&s.copies.colour, |st: &mut State| &mut st.copies.colour)
         .control_size(ControlSize::Small)
         .help("Copy")
         .build(k)
@@ -206,6 +290,7 @@ fn hsl_fmt(c: SampledColor) -> String {
 }
 
 fn readout_row(
+    s: &State,
     k: &Kit,
     label: &'static str,
     value: &str,
@@ -224,7 +309,7 @@ fn readout_row(
         )
         .child(text(value).font(k.ty.mono).color(k.c.text_base).truncate())
         .child(el().grow(1.0))
-        .child(copy_button(copy, copy_key, k))
+        .child(copy_button(s, copy, copy_key, k))
 }
 
 fn readouts(s: &State, k: &Kit) -> Vec<El> {
@@ -234,11 +319,11 @@ fn readouts(s: &State, k: &Kit) -> Vec<El> {
             .color(k.c.text_faint)];
     };
     vec![
-        readout_row(k, "HEX", &c.to_hex(), hex_fmt, "copy-hex"),
-        readout_row(k, "RGB", &rgb_fmt(c), rgb_fmt, "copy-rgb"),
-        readout_row(k, "OKLab", &oklab_fmt(c), oklab_fmt, "copy-oklab"),
-        readout_row(k, "OKLCH", &oklch_fmt(c), oklch_fmt, "copy-oklch"),
-        readout_row(k, "HSL", &hsl_fmt(c), hsl_fmt, "copy-hsl"),
+        readout_row(s, k, "HEX", &c.to_hex(), hex_fmt, "copy-hex"),
+        readout_row(s, k, "RGB", &rgb_fmt(c), rgb_fmt, "copy-rgb"),
+        readout_row(s, k, "OKLab", &oklab_fmt(c), oklab_fmt, "copy-oklab"),
+        readout_row(s, k, "OKLCH", &oklch_fmt(c), oklch_fmt, "copy-oklch"),
+        readout_row(s, k, "HSL", &hsl_fmt(c), hsl_fmt, "copy-hsl"),
     ]
 }
 
@@ -292,6 +377,111 @@ fn sample_controls(s: &State, k: &Kit) -> Vec<El> {
     ]
 }
 
+/// Everything the modal's Copy button puts on the clipboard.
+fn error_report(reason: &str) -> String {
+    format!(
+        "Colors Vision — camera error\n\n{reason}\n\napp: colors-vision {}\nos: {} {}",
+        env!("CARGO_PKG_VERSION"),
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+    )
+}
+
+/// Modal shown while [`CameraStatus::Failed`] is undismissed: the full reason
+/// in mono, a copyable report, and (on macOS) the light-sensor fallback.
+fn error_modal(s: &State, k: &Kit, layer: &mut Vec<El>) {
+    let CameraStatus::Failed(reason) = &s.status else {
+        return;
+    };
+    if s.error_dismissed {
+        return;
+    }
+    let report = error_report(reason);
+    let mut actions = row().w_full().gap(8.0).justify_end().child(
+        CopyButton::new(report)
+            .bind(&s.copies.error, |st: &mut State| &mut st.copies.error)
+            .show_label(true)
+            .label("Copy error")
+            .copied_label("Copied")
+            .control_size(ControlSize::Small)
+            .help("Copy the full error report")
+            .build(k)
+            .key("copy-error"),
+    );
+    if sensor::supported() && !s.sensor_active() {
+        actions = actions
+            .child(
+                Button::new("Calibrate white")
+                    .variant(ButtonVariant::Ghost)
+                    .control_size(ControlSize::Small)
+                    .on_press(|s: &mut State| s.calibrate_white())
+                    .build(k)
+                    .key("modal-calibrate"),
+            )
+            .child(
+                Button::new("Use light sensor")
+                    .variant(ButtonVariant::Contrast)
+                    .control_size(ControlSize::Small)
+                    .on_press(|s: &mut State| s.start_sensor())
+                    .build(k)
+                    .key("modal-sensor"),
+            );
+    }
+    actions = actions.child(
+        Button::new("Close")
+            .variant(ButtonVariant::Ghost)
+            .control_size(ControlSize::Small)
+            .on_press(|s: &mut State| s.error_dismissed = true)
+            .build(k)
+            .key("close-error"),
+    );
+    Dialog::alert("camera-error", "Camera unavailable")
+        .open(true)
+        .width(560.0)
+        .fit()
+        .body_padded(true)
+        .body_scrollable(true)
+        .description("Colors Vision could not open a camera.")
+        .child(
+            col()
+                .w_full()
+                .min_w(0.0)
+                .gap(10.0)
+                .child(
+                    text(reason.clone())
+                        .font(k.ty.mono)
+                        .color(k.c.text_muted)
+                        .w_full()
+                        .min_w(0.0),
+                )
+                .child(
+                    text(
+                        "If a camera is connected, check System Settings → Privacy & \
+                         Security → Camera and grant access to Colors Vision.",
+                    )
+                    .font(k.ty.caption())
+                    .color(k.c.text_faint)
+                    .w_full()
+                    .min_w(0.0),
+                )
+                .child(
+                    text(
+                        "On macOS, \"Use light sensor\" measures without a camera: the \
+                         screen flashes and the ambient light sensor reads the object's \
+                         colour — hold it flat on the screen where it glows. If colours \
+                         look off, \"Calibrate white\" measures a white object first.",
+                    )
+                    .font(k.ty.caption())
+                    .color(k.c.text_faint)
+                    .w_full()
+                    .min_w(0.0),
+                ),
+        )
+        .footer(actions)
+        .on_close(|s: &mut State| s.error_dismissed = true)
+        .build(k, layer);
+}
+
 pub fn view(s: &State, k: &Kit) -> El {
     let preview_column = col()
         .gap(10.0)
@@ -308,27 +498,34 @@ pub fn view(s: &State, k: &Kit) -> El {
                 .border(1.0, k.c.border_muted)
                 .radius(10.0)
                 .padding(12.0)
+                .gap(10.0)
                 .child(
-                    row()
-                        .w_full()
-                        .items_center()
-                        .gap(12.0)
-                        .child(
-                            el().size(56.0, 56.0)
-                                .radius(10.0)
-                                .fill(swatch_color(&c))
-                                .border(1.0, k.c.border_muted),
-                        )
+                    el().w_full()
+                        .h(150.0)
+                        .radius(8.0)
+                        .fill(swatch_color(&c))
+                        .border(1.0, k.c.border_muted)
+                        .center()
                         .child(
                             col()
                                 .gap(2.0)
-                                .child(text(c.to_hex()).font(k.ty.body_medium).color(k.c.text_base))
+                                .center()
                                 .child(
-                                    text("point the reticle at an object")
+                                    text(c.to_hex())
+                                        .font(k.ty.body_medium)
+                                        .color(preview_ink(&c)),
+                                )
+                                .child(
+                                    text(format!("rgb({}, {}, {})", c.rgb.r, c.rgb.g, c.rgb.b))
                                         .font(k.ty.caption())
-                                        .color(k.c.text_faint),
+                                        .color(preview_ink(&c)),
                                 ),
                         ),
+                )
+                .child(
+                    text("point the reticle at an object")
+                        .font(k.ty.caption())
+                        .color(k.c.text_faint),
                 ),
         );
     }
@@ -350,29 +547,37 @@ pub fn view(s: &State, k: &Kit) -> El {
             .gap(8.0)
             .children(sample_controls(s, k)),
     );
+    // The panel is taller than short windows — scroll it vertically instead
+    // of clipping the readouts.
+    let side = side.min_h(0.0).scroll(ScrollSpec::default());
 
-    col()
-        .w_full()
-        .h_full()
-        .fill(k.c.page)
-        .px(20.0)
-        .py(16.0)
-        .gap(14.0)
-        // Clears the macOS traffic lights; harmless on other platforms.
-        .child(el().h(14.0))
-        .child(header(s, k))
-        .child(
-            row()
-                .w_full()
-                .gap(18.0)
-                .child(preview_column)
-                .child(side)
-                .grow(1.0)
-                .flex_basis(0.0),
-        )
-        .child(
-            text("average sRGB inside the reticle · HEX/RGB/OKLab/OKLCH/HSL")
-                .font(k.ty.caption())
-                .color(k.c.text_faint),
-        )
+    let mut layer = Vec::new();
+    error_modal(s, k, &mut layer);
+    rune_kit::root(
+        col()
+            .w_full()
+            .h_full()
+            .fill(k.c.page)
+            .px(20.0)
+            .py(16.0)
+            .gap(14.0)
+            // Clears the macOS traffic lights; harmless on other platforms.
+            .child(el().h(14.0))
+            .child(header(s, k))
+            .child(
+                row()
+                    .w_full()
+                    .gap(18.0)
+                    .child(preview_column)
+                    .child(side)
+                    .grow(1.0)
+                    .flex_basis(0.0),
+            )
+            .child(
+                text("average sRGB inside the reticle · HEX/RGB/OKLab/OKLCH/HSL")
+                    .font(k.ty.caption())
+                    .color(k.c.text_faint),
+            ),
+        layer,
+    )
 }
