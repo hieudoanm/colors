@@ -15,7 +15,7 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.command.WriteCommandAction
 import java.awt.datatransfer.StringSelection
 
-/** Converts a colour to every space via `open-open-colors convert` — from a literal
+/** Converts a colour to every space via `open-colors convert` — from a literal
  * under the caret/selection in the editor, or from a prompted input — then
  * copies the chosen notation (and optionally replaces the literal). */
 class ConvertColourAction : AnAction() {

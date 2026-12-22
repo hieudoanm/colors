@@ -10,12 +10,12 @@ open-colors <command> [options]
 
 Global flags (accepted by every command):
 
-| Flag            | Effect                                            |
-| --------------- | ------------------------------------------------- |
-| `-j, --json`    | Machine-readable JSON output                      |
-| `--swatch`      | ANSI truecolour blocks next to hex values         |
-| `-h, --help`    | Help                                              |
-| `-V, --version` | `open-open-open-colors <ver> (build <timestamp>)` |
+| Flag            | Effect                                    |
+| --------------- | ----------------------------------------- |
+| `-j, --json`    | Machine-readable JSON output              |
+| `--swatch`      | ANSI truecolour blocks next to hex values |
+| `-h, --help`    | Help                                      |
+| `-V, --version` | `open-colors <ver> (build <timestamp>)`   |
 
 ## convert
 

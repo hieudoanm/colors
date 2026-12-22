@@ -54,11 +54,11 @@ See [`01-requirements.md`](01-requirements.md).
 
 ### Journey A — Convert a color
 
-1. `open-open-colors convert "#ff5733"` → all models + luminance.
+1. `open-colors convert "#ff5733"` → all models + luminance.
 
 ### Journey B — Generate a palette
 
-1. `open-open-colors palette "#6366f1" -s analogous -n 5` → harmonious palette.
+1. `open-colors palette "#6366f1" -s analogous -n 5` → harmonious palette.
 
 ## 6. Application surface
 

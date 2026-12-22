@@ -23,10 +23,10 @@ regeneration when `demo.svg` changes.
 ## Conventions
 
 - Terminal/demo text must match real `open-colors` behaviour:
-  - Commands are subcommands: `open-open-colors convert "#be185d"`,
-    `open-open-colors palette "#be185d" -s analogous -n 5`,
-    `open-open-colors figma hex "#be185d"`, `open-open-colors random 3 --seed 7`.
-  - `--version` output is `open-open-open-colors <ver> (build <YYYY.MM.DD.hh.mm.ss>)`.
+  - Commands are subcommands: `open-colors convert "#be185d"`,
+    `open-colors palette "#be185d" -s analogous -n 5`,
+    `open-colors figma hex "#be185d"`, `open-colors random 3 --seed 7`.
+  - `--version` output is `open-colors <ver> (build <YYYY.MM.DD.hh.mm.ss>)`.
   - Global flags: `-j/--json`, `--swatch`.
 - Keep the demo dark-terminal aesthetic: `#0b0b0b` background, `#141414`
   window, `#ff8a5c` prompt, `#7dd3a8` success, mono font stack.

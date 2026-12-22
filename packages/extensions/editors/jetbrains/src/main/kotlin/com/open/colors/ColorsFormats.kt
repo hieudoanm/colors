@@ -1,6 +1,6 @@
 package com.open.colors.idea
 
-/** Pure helpers for locating colour literals and reading `open-open-colors convert`
+/** Pure helpers for locating colour literals and reading `open-colors convert`
  * output. No IDE dependencies — unit-tested. */
 object ColorsFormats {
     private val COLOR_LITERAL = Regex(
@@ -16,7 +16,7 @@ object ColorsFormats {
         return COLOR_LITERAL.findAll(text).firstOrNull { it.range.contains(offset) }?.range
     }
 
-    /** Parses the aligned `KEY : value` table printed by `open-open-colors convert`,
+    /** Parses the aligned `KEY : value` table printed by `open-colors convert`,
      * keeping only the six colour-space rows in order. */
     fun parseConvertOutput(output: String): LinkedHashMap<String, String> {
         val map = LinkedHashMap<String, String>()

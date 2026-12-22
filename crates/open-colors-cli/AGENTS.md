@@ -3,7 +3,7 @@
 The `open-colors` binary: clap derive CLI over `open-colors-core` — `convert`, `rgb`,
 `hsl`, `hcl`, `oklch`, `cmyk`, `palette`, `random`, `figma`. Global `--json`
 (`-j`) and `--swatch` flags; `build.rs` stamps `BUILD_TIME` for `--version`
-(`open-open-open-colors <ver> (build <ts>)` — parsed by install scripts, do not change).
+(`open-colors <ver> (build <ts>)` — parsed by install scripts, do not change).
 
 ## Commands
 

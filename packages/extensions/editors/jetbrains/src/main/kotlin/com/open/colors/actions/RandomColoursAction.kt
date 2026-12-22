@@ -8,7 +8,7 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.ui.Messages
 
-/** Generates random colours via `open-open-colors random`. */
+/** Generates random colours via `open-colors random`. */
 class RandomColoursAction : AnAction() {
 
     override fun getActionUpdateThread() = ActionUpdateThread.BGT

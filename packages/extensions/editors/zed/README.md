@@ -4,7 +4,7 @@ Colour conversion and palette generation in Zed via the `open-colors` CLI.
 
 ## Features
 
-- **`/open-open-colors <args>`** — pass any `open-colors` CLI arguments straight through:
+- **`/open-colors <args>`** — pass any `open-colors` CLI arguments straight through:
   - `/open-colors convert #be185d` — every colour space
   - `/open-colors palette "#be185d" -s analogous -n 5`
   - `/open-colors random 5`, `/open-colors figma hex #be185d`, …

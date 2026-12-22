@@ -42,7 +42,7 @@ Both install to `~/.local/bin` by default; override with `INSTALL_DIR`.
 
 ```bash
 cargo build --release        # also prints the binary size
-./target/release/open-open-colors --version
+./target/release/open-colors --version
 cargo test --workspace
 ```
 

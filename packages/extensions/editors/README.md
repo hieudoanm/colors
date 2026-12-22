@@ -4,11 +4,11 @@ Editor integrations for [colors](https://github.com/hieudoanm/open.colors) —
 colour highlighting, picking, conversion, and palette generation, powered by
 `open-colors-core` (wasm) or the `open-colors` CLI.
 
-| Editor    | Directory    | Stack           | How it works                                                          |
-| --------- | ------------ | --------------- | --------------------------------------------------------------------- |
-| VS Code   | `vscode/`    | TypeScript      | `open-colors-core` compiled to WASM (`open-colors-vscode`)            |
-| Zed       | `zed/`       | Rust            | `/open-open-colors <args>` slash command drives the `open-colors` CLI |
-| JetBrains | `jetbrains/` | Kotlin + Gradle | Right-click / `Tools → Colors` actions via the `open-colors` CLI      |
+| Editor    | Directory    | Stack           | How it works                                                     |
+| --------- | ------------ | --------------- | ---------------------------------------------------------------- |
+| VS Code   | `vscode/`    | TypeScript      | `open-colors-core` compiled to WASM (`open-colors-vscode`)       |
+| Zed       | `zed/`       | Rust            | `/open-colors <args>` slash command drives the `open-colors` CLI |
+| JetBrains | `jetbrains/` | Kotlin + Gradle | Right-click / `Tools → Colors` actions via the `open-colors` CLI |
 
 ## Build
 

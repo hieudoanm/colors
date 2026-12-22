@@ -41,7 +41,7 @@ runs lint-staged, `.husky/commit-msg` runs commitlint (Conventional Commits).
 - Diagnostics go to stderr; stdout carries only command output.
 - clap owns usage errors (exit 2) and help/version (exit 0); runtime errors
   exit 1.
-- `--version` prints `open-open-open-colors <ver> (build <ts>)` — install scripts parse it;
+- `--version` prints `open-colors <ver> (build <ts>)` — install scripts parse it;
   do not change the format.
 - Figma palette data in `open-colors-core/src/figma/data.rs` is generated — edit
   the source data, not the generated file.

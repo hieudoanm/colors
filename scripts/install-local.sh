@@ -122,7 +122,7 @@ Next steps (Zed):
   3. Select: $dir/open-colors-zed
   The extension shells out to the 'open-colors' CLI (or downloads the matching
   release binary). Install it too: ./scripts/install-local.sh
-  Then use /open-open-colors <args> in the assistant panel.
+  Then use /open-colors <args> in the assistant panel.
 EOF
 }
 

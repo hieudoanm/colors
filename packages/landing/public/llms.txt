@@ -7,8 +7,8 @@
 
 ## Commands
 
-- `open-open-colors convert <color>` — convert any notation to every colour space
-- `open-open-colors palette <color> [-s style] [-n steps]` — mono/analogous/triadic/complementary ramps
-- `open-open-colors figma hex|name|list|palettes` — Figma palette lookup and browsing
-- `open-open-colors random [count] [--seed N]` — random colours
+- `open-colors convert <color>` — convert any notation to every colour space
+- `open-colors palette <color> [-s style] [-n steps]` — mono/analogous/triadic/complementary ramps
+- `open-colors figma hex|name|list|palettes` — Figma palette lookup and browsing
+- `open-colors random [count] [--seed N]` — random colours
 - Global flags: `-j/--json`, `--swatch`

@@ -8,7 +8,7 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.ui.Messages
 
-/** Generates a tonal palette via `open-open-colors palette`. Input is free-form:
+/** Generates a tonal palette via `open-colors palette`. Input is free-form:
  * `#be185d [mono|analogous|triadic|complementary] [steps]`. */
 class PaletteAction : AnAction() {
 

@@ -2,7 +2,7 @@
 //
 // Zed's extension API exposes no editor decoration or hover surface, so the
 // only user-invokable hook is the assistant slash command:
-// `/open-open-colors <args>` runs the `open-colors` CLI and returns its output.
+// `/open-colors <args>` runs the `open-colors` CLI and returns its output.
 //
 // The binary is taken from PATH when present (`Worktree::which`), otherwise
 // the matching `cli-open-colors-*` release asset is downloaded into the

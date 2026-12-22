@@ -50,7 +50,7 @@ MIT):
 - `crates/open-colors-cli` — package `open-colors-cli`, binary `open-colors`. clap derive
   (`Cli`), one `Args`/`run()` per subcommand, `--json` (`-j`) and `--swatch`
   global flags, `build.rs` stamps `BUILD_TIME` for `--version`
-  (`open-open-open-colors <ver> (build <ts>)` — parsed by install scripts, do not change
+  (`open-colors <ver> (build <ts>)` — parsed by install scripts, do not change
   the format).
 - `crates/open-colors-wasm` — package `open-colors-wasm` (pnpm name `@open.colors/wasm`),
   wasm-bindgen exports of the core conversions for browser use (target
@@ -63,7 +63,7 @@ MIT):
   `open-colors-wasm` built for the `nodejs` wasm target into `wasm/` (generated
   by `scripts/ensure-wasm.mjs`, gitignored); `vsce package` → `vsix/`.
 - `packages/extensions/editors/zed/` — Zed extension: Rust `cdylib` for
-  `wasm32-wasip2`, `/open-open-colors <args>` slash command shells out to the `open-colors`
+  `wasm32-wasip2`, `/open-colors <args>` slash command shells out to the `open-colors`
   CLI (own AGENTS.md; workspace member, builds with `make build|package`).
 - `packages/extensions/editors/jetbrains/` — IntelliJ plugin: Kotlin + IntelliJ
   Platform Gradle plugin 2.x, `Colors →` actions shell out to the `open-colors`

@@ -1,7 +1,7 @@
 # AGENTS.md — `packages/extensions/editors/zed`
 
 Zed extension for open.colors: a Rust `cdylib` compiled to `wasm32-wasip2` that
-exposes a `/open-open-colors <args>` assistant slash command. Like the JetBrains
+exposes a `/open-colors <args>` assistant slash command. Like the JetBrains
 plugin it contains **no** colour math — it shells out to the `open-colors` CLI
 (`Worktree::which`, else auto-downloads the matching `cli-open-colors-*`
 release asset via `zed::download_file`).

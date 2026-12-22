@@ -8,5 +8,5 @@ repository = "https://github.com/hieudoanm/open.colors"
 license = "MIT"
 
 [slash_commands.open-colors]
-description = "Convert a colour to every space, or run palette/random/figma: /open-open-colors <args>"
+description = "Convert a colour to every space, or run palette/random/figma: /open-colors <args>"
 requires_argument = true
