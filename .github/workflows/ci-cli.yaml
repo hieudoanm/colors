@@ -92,7 +92,7 @@ jobs:
           case "${{ matrix.os }}" in
             windows-*) ext=".exe" ;;
           esac
-          cp "target/${{ matrix.target }}/release/colors${ext}" "dist/cli-open-colors-${{ matrix.target }}${ext}"
+          cp "target/${{ matrix.target }}/release/open-colors${ext}" "dist/cli-open-colors-${{ matrix.target }}${ext}"
           chmod +x "dist/cli-open-colors-${{ matrix.target }}${ext}"
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
