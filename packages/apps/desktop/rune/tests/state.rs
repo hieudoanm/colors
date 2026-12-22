@@ -1,0 +1,151 @@
+//! Integration tests for `State`: camera-event draining, frame resampling,
+//! freeze behaviour, and the `--no-camera` path — all without hardware.
+
+use std::sync::mpsc;
+use std::thread;
+
+use colors_vision::camera::{CameraHandle, UiEvent};
+use colors_vision::state::{CameraStatus, State};
+use rune::{Pixels, Tx};
+
+fn handle_with(events: Vec<UiEvent>) -> CameraHandle {
+    let (tx, rx) = mpsc::channel();
+    for event in events {
+        tx.send(event).unwrap();
+    }
+    CameraHandle {
+        events: rx,
+        thread: thread::spawn(|| {}),
+    }
+}
+
+fn solid_frame(w: u32, h: u32, rgba: [u8; 4]) -> Pixels {
+    let mut buf = Vec::with_capacity((w * h * 4) as usize);
+    for _ in 0..w * h {
+        buf.extend_from_slice(&rgba);
+    }
+    let px = Pixels::new();
+    px.set(w, h, buf);
+    px
+}
+
+#[test]
+fn without_camera_is_disabled_and_idle() {
+    let mut s = State::without_camera();
+    assert!(matches!(s.status, CameraStatus::Disabled));
+    assert_eq!(s.frame.size(), (0, 0));
+    assert!(!s.poll(&mut Tx::default()));
+    assert!(s.color.is_none());
+}
+
+#[test]
+fn poll_samples_the_frame_centre() {
+    let mut s = State::without_camera();
+    s.frame = solid_frame(16, 16, [200, 100, 50, 255]);
+    s.preview_size = [800.0, 500.0];
+    assert!(s.poll(&mut Tx::default()));
+    let c = s.color.expect("sampled colour");
+    assert_eq!(c.rgb.r, 200);
+    assert_eq!(c.rgb.g, 100);
+    assert_eq!(c.rgb.b, 50);
+    // Second poll with an unchanged frame reports no change.
+    assert!(!s.poll(&mut Tx::default()));
+}
+
+#[test]
+fn frozen_holds_the_reading() {
+    let mut s = State::without_camera();
+    s.frozen = true;
+    s.frame = solid_frame(8, 8, [1, 2, 3, 255]);
+    assert!(!s.poll(&mut Tx::default()));
+    assert!(s.color.is_none());
+}
+
+#[test]
+fn frozen_keeps_previous_colour_when_frame_changes() {
+    let mut s = State::without_camera();
+    s.frame = solid_frame(8, 8, [10, 20, 30, 255]);
+    assert!(s.poll(&mut Tx::default()));
+    let held = s.color;
+    s.frozen = true;
+    s.frame = solid_frame(8, 8, [200, 200, 200, 255]);
+    assert!(!s.poll(&mut Tx::default()));
+    assert_eq!(s.color, held);
+}
+
+#[test]
+fn sample_fraction_changes_the_window() {
+    let mut s = State::without_camera();
+    // Half red, half blue; a tiny window reads only the centre pixels.
+    let mut buf = vec![0u8; 16 * 16 * 4];
+    for y in 0..16usize {
+        for x in 0..16usize {
+            let i = (y * 16 + x) * 4;
+            if x < 8 {
+                buf[i..i + 4].copy_from_slice(&[255, 0, 0, 255]);
+            } else {
+                buf[i..i + 4].copy_from_slice(&[0, 0, 255, 255]);
+            }
+        }
+    }
+    let px = Pixels::new();
+    px.set(16, 16, buf);
+    s.frame = px;
+    s.sample_frac = 0.01; // ~1px window at centre → straddles the seam
+    s.poll(&mut Tx::default());
+    let narrow = s.color.unwrap();
+    s.sample_frac = 0.25; // ~4px window → mostly red side at centre-left bias
+    s.poll(&mut Tx::default());
+    let wide = s.color.unwrap();
+    assert_ne!(narrow.rgb, wide.rgb);
+}
+
+#[test]
+fn ready_event_marks_camera_live() {
+    let mut s = State::with_camera(handle_with(vec![UiEvent::Ready {
+        width: 1280,
+        height: 720,
+    }]));
+    assert!(s.poll(&mut Tx::default()));
+    assert!(matches!(
+        s.status,
+        CameraStatus::Live {
+            width: 1280,
+            height: 720
+        }
+    ));
+}
+
+#[test]
+fn failed_event_surfaces_the_reason() {
+    let mut s = State::with_camera(handle_with(vec![UiEvent::Failed("no device".to_string())]));
+    assert!(s.poll(&mut Tx::default()));
+    match &s.status {
+        CameraStatus::Failed(reason) => assert_eq!(reason, "no device"),
+        other => panic!("expected Failed, got {other:?}"),
+    }
+}
+
+#[test]
+fn multiple_events_drain_in_order() {
+    let mut s = State::with_camera(handle_with(vec![
+        UiEvent::Failed("first".to_string()),
+        UiEvent::Ready {
+            width: 640,
+            height: 480,
+        },
+    ]));
+    s.poll(&mut Tx::default());
+    // Last event wins — matches the drain loop's overwrite semantics.
+    assert!(matches!(s.status, CameraStatus::Live { .. }));
+}
+
+#[test]
+fn starting_status_requests_slow_ticks() {
+    // with_camera leaves status = Starting; poll must not panic and should
+    // schedule a wake (unobservable on Tx::default, but the path runs).
+    let mut s = State::with_camera(handle_with(vec![]));
+    assert!(matches!(s.status, CameraStatus::Starting));
+    let _ = s.poll(&mut Tx::default());
+    assert!(matches!(s.status, CameraStatus::Starting));
+}

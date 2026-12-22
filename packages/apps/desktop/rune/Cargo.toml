@@ -1,0 +1,16 @@
+[package]
+name = "colors-vision"
+description = "Colors Vision — camera colour meter — point at an object, read its colour"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "colors-vision"
+path = "src/main.rs"
+
+[dependencies]
+open-colors-core = { path = "../../../../crates/open-colors-core" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799", default-features = false, features = ["shell-layout", "table", "extra-widgets"] }
+nokhwa = { version = "=0.10.11", features = ["camera-sync-impl"] }

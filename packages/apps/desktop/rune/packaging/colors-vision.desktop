@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Colors Vision
+Comment=Camera colour meter — point at an object, read its colour
+Exec=colors-vision
+Icon=colors-vision
+Terminal=false
+Categories=Graphics;Utility;
+Keywords=colour;color;camera;picker;eyedropper;

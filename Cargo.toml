@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/*", "packages/extensions/editors/zed"]
+members = ["crates/*", "packages/apps/desktop/rune", "packages/extensions/editors/zed"]
 resolver = "2"
 
 [workspace.package]

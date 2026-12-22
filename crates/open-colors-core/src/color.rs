@@ -57,7 +57,7 @@ fn rgb_to_hsl(r: f64, g: f64, b: f64) -> (f64, f64, f64) {
     (h, s * 100.0, l * 100.0)
 }
 
-fn rgb255_to_oklch(r: i32, g: i32, b: i32) -> (f64, f64, f64) {
+fn rgb255_to_oklab(r: i32, g: i32, b: i32) -> (f64, f64, f64) {
     let to_lin = |v: f64| {
         let v = v / 255.0;
         if v <= 0.04045 {
@@ -78,6 +78,11 @@ fn rgb255_to_oklch(r: i32, g: i32, b: i32) -> (f64, f64, f64) {
     let l = 0.2104542553 * cl + 0.7936177850 * cm - 0.0040720468 * cs;
     let a = 1.9779984951 * cl - 2.4285922050 * cm + 0.4505937099 * cs;
     let bb = 0.0259040371 * cl + 0.7827717662 * cm - 0.8086757660 * cs;
+    (l, a, bb)
+}
+
+fn rgb255_to_oklch(r: i32, g: i32, b: i32) -> (f64, f64, f64) {
+    let (l, a, bb) = rgb255_to_oklab(r, g, b);
     let c = (a * a + bb * bb).sqrt();
     let mut h = bb.atan2(a) * (180.0 / PI);
     if h < 0.0 {
@@ -208,6 +213,11 @@ impl Rgb {
     /// (L 0–1, C 0–~0.4, h° 0–360) — OKLCH
     pub fn to_oklch(&self) -> (f64, f64, f64) {
         rgb255_to_oklch(self.r, self.g, self.b)
+    }
+
+    /// (L 0–1, a, b) — OKLab
+    pub fn to_oklab(&self) -> (f64, f64, f64) {
+        rgb255_to_oklab(self.r, self.g, self.b)
     }
 }
 
@@ -475,6 +485,11 @@ impl Color {
 
     pub fn to_oklch(&self) -> (f64, f64, f64) {
         self.rgb.to_oklch()
+    }
+
+    /// (L 0–1, a, b) — OKLab
+    pub fn to_oklab(&self) -> (f64, f64, f64) {
+        self.rgb.to_oklab()
     }
 
     pub fn to_cmyk(&self) -> (f64, f64, f64, f64) {
@@ -841,6 +856,27 @@ mod tests {
         assert!(gray.is_valid());
         assert_eq!(gray.r, gray.g);
         assert_eq!(gray.g, gray.b);
+    }
+
+    #[test]
+    fn oklab_matches_oklch() {
+        for hex in ["#FFFFFF", "#FF5733", "#123456", "#808080"] {
+            let c = parse(hex).unwrap();
+            let (l, a, b) = c.to_oklab();
+            let (l2, c2, h2) = c.to_oklch();
+            assert!((l - l2).abs() < 1e-9, "{hex}: L {l} vs {l2}");
+            let c_from_ab = (a * a + b * b).sqrt();
+            assert!(
+                (c_from_ab - c2).abs() < 1e-9,
+                "{hex}: C {c_from_ab} vs {c2}"
+            );
+            let h_from_ab = b.atan2(a).to_degrees().rem_euclid(360.0);
+            let dh = (h_from_ab - h2).abs().min(360.0 - (h_from_ab - h2).abs());
+            assert!(dh < 1e-6, "{hex}: h {h_from_ab} vs {h2}");
+        }
+        let white = parse("#FFFFFF").unwrap().to_oklab();
+        assert!((white.0 - 1.0).abs() < 1e-3);
+        assert!(white.1.abs() < 1e-3 && white.2.abs() < 1e-3);
     }
 
     #[test]
