@@ -84,26 +84,29 @@ install_desktop() {
 
   case "$os" in
     Darwin)
-      # Prefer the .app bundle zip (arm64 + x86_64) into /Applications.
-      local tmp zip url app
+      # Prefer the .app bundle DMG (arm64 + x86_64) into /Applications.
+      local tmp dmg mnt url app
       tmp="$(mktemp -d)"
-      zip="$tmp/desktop-colors-vision-macos.zip"
-      url="https://github.com/${REPO}/releases/latest/download/desktop-colors-vision-macos.zip"
-      if command -v unzip >/dev/null 2>&1 \
-          && desktop_download "desktop-colors-vision-macos.zip" "$zip" \
-          && unzip -q "$zip" -d "$tmp" 2>/dev/null \
-          && [ -d "$tmp/$(uname -m)/Colors Vision.app" ]; then
-        app="$tmp/$(uname -m)/Colors Vision.app"
+      dmg="$tmp/desktop-colors-vision-macos.dmg"
+      mnt="$tmp/mnt"
+      url="https://github.com/${REPO}/releases/latest/download/desktop-colors-vision-macos.dmg"
+      if command -v hdiutil >/dev/null 2>&1 \
+          && desktop_download "desktop-colors-vision-macos.dmg" "$dmg" \
+          && hdiutil attach "$dmg" -mountpoint "$mnt" -nobrowse -quiet 2>/dev/null \
+          && [ -d "$mnt/$(uname -m)/Colors Vision.app" ]; then
+        app="$mnt/$(uname -m)/Colors Vision.app"
         local dest="/Applications"
         [ -w "$dest" ] || { dest="$HOME/Applications"; mkdir -p "$dest"; }
         rm -rf "$dest/Colors Vision.app"
         cp -R "$app" "$dest/Colors Vision.app"
+        hdiutil detach "$mnt" -quiet
         xattr -dr com.apple.quarantine "$dest/Colors Vision.app" 2>/dev/null || true
         rm -rf "$tmp"
         echo "Colors Vision installed to $dest/Colors Vision.app"
         echo "First launch: right-click → Open (ad-hoc signed build)."
         exit 0
       fi
+      hdiutil detach "$mnt" -quiet 2>/dev/null || true
       rm -rf "$tmp"
       # Fall back to the raw CLI-style binary, then to a source build.
       desktop_install_binary \

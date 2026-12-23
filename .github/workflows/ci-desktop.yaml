@@ -95,16 +95,17 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
       - name: Build .app bundles (arm64 + x86_64)
         run: packages/apps/desktop/rune/scripts/package-app.sh
-      - name: Package release zip
+      - name: Package release DMG
         run: |
           mkdir -p dist staging/arm64 staging/x86_64
           cp -R "packages/apps/desktop/rune/target/dist/stage-arm64/Colors Vision.app" staging/arm64/
           cp -R "packages/apps/desktop/rune/target/dist/stage-x86_64/Colors Vision.app" staging/x86_64/
-          cd staging && zip -qry "$GITHUB_WORKSPACE/dist/desktop-colors-vision-macos.zip" arm64 x86_64
+          hdiutil create -volname "Colors Vision" -srcfolder staging -ov -format UDZO \
+            "$GITHUB_WORKSPACE/dist/desktop-colors-vision-macos.dmg"
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           name: desktop-colors-vision-macos
-          path: dist/desktop-colors-vision-macos.zip
+          path: dist/desktop-colors-vision-macos.dmg
           if-no-files-found: error
           retention-days: 7

@@ -23,13 +23,13 @@ Desktop app — **Colors Vision** camera colour meter:
 
 | Platform            | Asset                                              |
 | ------------------- | -------------------------------------------------- |
-| macOS (app bundle)  | `desktop-colors-vision-macos.zip` (`.app` ×2 arch) |
+| macOS (app bundle)  | `desktop-colors-vision-macos.dmg` (`.app` ×2 arch) |
 | macOS Apple Silicon | `desktop-colors-vision-aarch64-apple-darwin`       |
 | macOS Intel         | `desktop-colors-vision-x86_64-apple-darwin`        |
 | Linux x86_64        | `desktop-colors-vision-x86_64-unknown-linux-gnu`   |
 | Windows x86_64      | `desktop-colors-vision-x86_64-pc-windows-msvc.exe` |
 
-The zip contains `arm64/Colors Vision.app` and `x86_64/Colors Vision.app`
+The DMG contains `arm64/Colors Vision.app` and `x86_64/Colors Vision.app`
 (ad-hoc signed — right-click → Open on first launch). Raw binaries install
 anywhere on `PATH`; a camera is required at runtime.
 
