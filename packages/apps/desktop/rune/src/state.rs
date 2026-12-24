@@ -63,6 +63,50 @@ pub struct State {
     pub calibrating_white: bool,
     pub copies: CopyStates,
     sensor: Option<SensorRun>,
+    /// Light/dark override; `System` follows the OS appearance.
+    pub theme: ThemeMode,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThemeMode {
+    System,
+    Light,
+    Dark,
+}
+
+impl ThemeMode {
+    /// `RUNE_THEME=light|dark|system` overrides the OS appearance (used by e2e).
+    pub fn from_env() -> Self {
+        match std::env::var("RUNE_THEME").as_deref() {
+            Ok("light") => Self::Light,
+            Ok("dark") => Self::Dark,
+            _ => Self::System,
+        }
+    }
+
+    pub fn effective(self, system_dark: bool) -> bool {
+        match self {
+            Self::System => system_dark,
+            Self::Light => false,
+            Self::Dark => true,
+        }
+    }
+
+    pub fn cycle(self) -> Self {
+        match self {
+            Self::System => Self::Light,
+            Self::Light => Self::Dark,
+            Self::Dark => Self::System,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::System => "Auto",
+            Self::Light => "Light",
+            Self::Dark => "Dark",
+        }
+    }
 }
 
 impl Default for State {
@@ -73,7 +117,7 @@ impl Default for State {
 
 impl State {
     pub fn new() -> Self {
-        let disabled = std::env::args().any(|a| a == "--no-camera");
+        let disabled = rune::extra_args().iter().any(|a| a == "--no-camera");
         Self::launch(!disabled)
     }
 
@@ -100,6 +144,7 @@ impl State {
             calibrating_white: false,
             copies: CopyStates::default(),
             sensor: None,
+            theme: ThemeMode::from_env(),
         }
     }
 
@@ -121,11 +166,17 @@ impl State {
                 calibrating_white: false,
                 copies: CopyStates::default(),
                 sensor: None,
+                theme: ThemeMode::from_env(),
             };
         }
+        let handle = if std::env::var_os("COLORS_MOCK_CAMERA").is_some() {
+            camera::spawn_mock(frame.clone())
+        } else {
+            camera::spawn(frame.clone())
+        };
         Self {
-            frame: frame.clone(),
-            ..Self::with_camera(camera::spawn(frame))
+            frame,
+            ..Self::with_camera(handle)
         }
     }
 

@@ -53,6 +53,65 @@ pub fn spawn(pixels: Pixels) -> CameraHandle {
     CameraHandle { events: rx, thread }
 }
 
+const MOCK_WIDTH: u32 = 960;
+const MOCK_HEIGHT: u32 = 540;
+
+/// Spawns a synthetic capture thread (`COLORS_MOCK_CAMERA=1`): deterministic
+/// color-chart frames with a slowly orbiting highlight, for e2e/screenshots
+/// where a real webcam feed must not appear.
+pub fn spawn_mock(pixels: Pixels) -> CameraHandle {
+    let (tx, rx) = mpsc::channel();
+    let thread = thread::spawn(move || {
+        let _ = tx.send(UiEvent::Ready {
+            width: MOCK_WIDTH,
+            height: MOCK_HEIGHT,
+        });
+        let mut frame = vec![0u8; (MOCK_WIDTH * MOCK_HEIGHT * 4) as usize];
+        let mut tick = 0u32;
+        loop {
+            for y in 0..MOCK_HEIGHT {
+                for x in 0..MOCK_WIDTH {
+                    // Vertical hue ramp + horizontal lightness bands.
+                    let hue = (x * 255 / MOCK_WIDTH) as f32 / 255.0;
+                    let band = (y * 6 / MOCK_HEIGHT) as f32;
+                    let (r, g, b) = hsv(hue, 0.75, 0.35 + band * 0.09);
+                    // Orbiting highlight blob.
+                    let cx = MOCK_WIDTH as f32 * (0.5 + 0.3 * (tick as f32 * 0.02).cos());
+                    let cy = MOCK_HEIGHT as f32 * (0.5 + 0.25 * (tick as f32 * 0.02).sin());
+                    let dx = x as f32 - cx;
+                    let dy = y as f32 - cy;
+                    let glow = (1.0 - (dx * dx + dy * dy).sqrt() / 140.0).max(0.0);
+                    let i = ((y * MOCK_WIDTH + x) * 4) as usize;
+                    frame[i] = (r * 255.0 + glow * 90.0).min(255.0) as u8;
+                    frame[i + 1] = (g * 255.0 + glow * 90.0).min(255.0) as u8;
+                    frame[i + 2] = (b * 255.0 + glow * 90.0).min(255.0) as u8;
+                    frame[i + 3] = 255;
+                }
+            }
+            pixels.set(MOCK_WIDTH, MOCK_HEIGHT, frame.clone());
+            tick += 1;
+            thread::sleep(std::time::Duration::from_millis(40));
+        }
+    });
+    CameraHandle { events: rx, thread }
+}
+
+fn hsv(h: f32, s: f32, v: f32) -> (f32, f32, f32) {
+    let i = (h * 6.0) as u32 % 6;
+    let f = h * 6.0 - i as f32;
+    let p = v * (1.0 - s);
+    let q = v * (1.0 - f * s);
+    let t = v * (1.0 - (1.0 - f) * s);
+    match i {
+        0 => (v, t, p),
+        1 => (q, v, p),
+        2 => (p, v, t),
+        3 => (p, q, v),
+        4 => (t, p, v),
+        _ => (v, p, q),
+    }
+}
+
 /// Opens and starts streaming on one camera index / format request.
 fn try_open(index: u32, req: RequestedFormatType) -> Result<Camera, String> {
     let mut cam = Camera::new(
